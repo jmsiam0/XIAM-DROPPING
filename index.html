@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark"><head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <link rel="preconnect" href="https://unpkg.com" crossorigin="">
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&display=swap">
   <script>
     /* runs before first paint: saved theme + "lite" mode for weaker phones */
     (function () {
@@ -23,7 +24,6 @@
   <title>XIAM DROPPING — Free Unlimited P2P File Share</title>
   <meta name="description" content="Send unlimited size files and text directly between devices in original quality. No server storage, 100% private WebRTC P2P transfer.">
 
-  <!-- PeerJS (WebRTC) & QRCode.js CDNs -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
@@ -32,41 +32,36 @@
       --bg: #050505;
       --bg-card: rgba(255, 255, 255, 0.045);
       --bg-elevated: rgba(255, 255, 255, 0.055);
-      --border: rgba(255, 255, 255, 0.10);
+      --border: rgba(255, 255, 255, 0.12);
       --text: #f5f5f4;
       --text-muted: rgba(245, 245, 244, 0.62);
       --primary: #ffffff;
       --primary-hover: #d4d4d4;
       --btn: #ffffff;
       --accent: #e5e5e5;
-      --blob1: rgba(255, 255, 255, 0.08);
-      --blob2: rgba(255, 255, 255, 0.05);
-      --blob3: rgba(255, 255, 255, 0.05);
-      --blob4: rgba(255, 255, 255, 0.03);
       --danger: #ef4444;
       --warning: #f59e0b;
       --shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
       --radius: 18px;
       --radius-sm: 12px;
       --tap: 48px;
+      --grad: linear-gradient(135deg, #f5f5f5, #bdbdbd 58%, #eeeeee);
+      --xu-ink: #ffffff;
     }
 
     [data-theme="light"] {
       --bg: #f3f1ec;
-      --bg-card: rgba(255, 255, 255, 0.72);
-      --bg-elevated: rgba(255, 255, 255, 0.65);
-      --border: rgba(0, 0, 0, 0.09);
+      --bg-card: rgba(255, 255, 255, 0.78);
+      --bg-elevated: rgba(255, 255, 255, 0.68);
+      --border: rgba(0, 0, 0, 0.10);
       --text: #111111;
       --text-muted: #5f5b52;
       --primary: #111111;
       --primary-hover: #000000;
       --btn: #111111;
       --accent: #404040;
-      --blob1: rgba(0, 0, 0, 0.06);
-      --blob2: rgba(0, 0, 0, 0.04);
-      --blob3: rgba(0, 0, 0, 0.04);
-      --blob4: rgba(0, 0, 0, 0.02);
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.10);
+      --xu-ink: #111111;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -75,6 +70,7 @@
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
       color-scheme: dark;
+      touch-action: pan-x pan-y;
     }
     html[data-theme="light"] { color-scheme: light; }
 
@@ -89,6 +85,7 @@
       line-height: 1.5;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
+      touch-action: pan-x pan-y;
       transition: background 0.25s ease, color 0.25s ease;
     }
 
@@ -98,17 +95,6 @@
     :focus-visible {
       outline: 2px solid var(--primary);
       outline-offset: 2px;
-    }
-
-    /* Ambient glow */
-    .bg-glow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(560px circle at 10% 0%, rgba(255, 255, 255, 0.22), transparent 60%),
-        radial-gradient(480px circle at 100% 100%, rgba(255, 255, 255, 0.13), transparent 60%);
     }
 
     .container {
@@ -133,10 +119,13 @@
       gap: 10px;
       margin-bottom: 14px;
       padding: 10px 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background-color: rgba(18, 18, 18, 0.72);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012));
+      border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
     }
 
     .brand {
@@ -144,28 +133,71 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      position: relative;
+      isolation: isolate;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--btn), var(--accent));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
+    .brand-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
       flex-shrink: 0;
+      display: block;
+      background: #000;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+      animation: xu-soft 4s ease-in-out infinite;
     }
+    html[data-theme="light"] .brand-avatar { border-color: rgba(0, 0, 0, 0.25); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05); }
+    @media (min-width: 721px) { .brand-avatar { width: 44px; height: 44px; } }
+    @keyframes xu-soft { 50% { box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 55%, transparent); } }
 
-    .brand h1 {
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+    #appTitle {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+      font-family: Orbitron, system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: var(--xu-ink);
+      text-shadow: 0 2px 18px rgba(255, 255, 255, 0.12);
     }
+    @media (max-width: 420px) { #appTitle { font-size: 0.95rem; } }
+    #appTitle::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 118%; height: 145%;
+      left: -9%; top: -23%;
+      border: 1px solid rgba(235, 235, 235, 0.24);
+      border-left-color: rgba(255, 255, 255, 0.04);
+      border-right-color: rgba(255, 255, 255, 0.04);
+      border-radius: 50%;
+      transform: rotate(-13deg);
+      pointer-events: none;
+    }
+    #appTitle::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      width: 5px; height: 5px;
+      top: -12px; left: 50%;
+      border-radius: 50%;
+      background: #f1f1f1;
+      box-shadow: 0 0 5px rgba(255, 255, 255, 0.55), 0 0 13px rgba(255, 255, 255, 0.18);
+      transform-origin: -34px 25px;
+      animation: xiamOrbit 8s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes xiamOrbit { to { transform: rotate(360deg); } }
 
     .header-actions {
       display: flex;
@@ -188,11 +220,16 @@
       border: 1px solid var(--border);
       min-width: 0;
     }
+    .status-pill.ready { display: none; }
     .status-pill span:last-child {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 8.2rem;
+    }
+    @media (max-width: 480px) {
+      .status-pill { padding: 0 12px; }
+      .status-pill span:last-child { display: none; }
     }
 
     .status-dot {
@@ -204,8 +241,8 @@
     }
     .status-pill.ready .status-dot { background: var(--primary); }
     .status-pill.connected .status-dot {
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
+      background: #30d158;
+      box-shadow: 0 0 10px #30d158;
     }
     .status-pill.error .status-dot { background: var(--danger); }
 
@@ -221,18 +258,21 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.075), 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .icon-btn:active { transform: scale(0.95); }
 
-    /* ---------- Hero line ---------- */
     .hero {
       padding: 2px 4px 14px;
       font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
       color: var(--text-muted);
       line-height: 1.45;
+      text-wrap: balance;
     }
 
-    /* ---------- Cards & grid ---------- */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr;
@@ -240,11 +280,23 @@
     }
 
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background-color: rgba(18, 18, 18, 0.72);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012));
+      border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: var(--radius);
       padding: 18px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    html[data-theme="light"] header,
+    html[data-theme="light"] .card,
+    html[data-theme="light"] .tabs,
+    html[data-theme="light"] .connected-bar {
+      background-color: rgba(255, 255, 255, 0.78);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5));
+      border-color: rgba(0, 0, 0, 0.1);
     }
 
     .card-title {
@@ -262,10 +314,9 @@
       margin-bottom: 14px;
     }
 
-    /* ---------- Room code ---------- */
     .code-box {
       background: var(--bg-elevated);
-      border: 1px dashed var(--primary);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: var(--radius-sm);
       padding: 14px 12px 12px;
       margin-bottom: 12px;
@@ -278,11 +329,20 @@
       font-size: clamp(2rem, 11.5vw, 2.7rem);
       font-weight: 800;
       letter-spacing: 0.16em;
-      padding-left: 0.16em; /* balances trailing letter-spacing so digits look centred */
-      color: var(--primary);
+      padding-left: 0.16em;
       line-height: 1.15;
       margin-bottom: 12px;
       user-select: all;
+      background: linear-gradient(180deg, #ffffff 0%, #9a9a9a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+    html[data-theme="light"] .room-code {
+      background: linear-gradient(180deg, #111111 0%, #5a5a5a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
     }
 
     .code-actions {
@@ -291,10 +351,9 @@
       gap: 8px;
     }
 
-    /* QR (collapsible on phones) */
     .qr-details {
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 11px;
       background: var(--bg-elevated);
       overflow: hidden;
     }
@@ -338,7 +397,6 @@
       text-align: center;
     }
 
-    /* ---------- Form controls ---------- */
     .input-group { margin-bottom: 12px; }
 
     input[type="text"], textarea {
@@ -346,15 +404,15 @@
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: var(--radius-sm);
+      border-radius: 11px;
       padding: 13px 14px;
-      font-size: 1rem; /* 16px stops iOS from zooming on focus */
+      font-size: max(16px, 1em);
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     input[type="text"]:focus, textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
     }
     ::placeholder { color: var(--text-muted); opacity: 0.7; }
 
@@ -372,22 +430,26 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       min-height: var(--tap);
-      padding: 0 18px;
-      border-radius: var(--radius-sm);
-      border: none;
-      font-size: 0.95rem;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.075), 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: transform 0.18s ease, border-color 0.2s ease, filter 0.2s ease;
       white-space: nowrap;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.96); }
 
-    .btn-primary { background: var(--btn); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary { background: var(--grad); color: #0a0a0a; font-weight: 700; }
+    .btn-primary:hover { filter: brightness(0.95); }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    html[data-theme="light"] .btn-primary { background: linear-gradient(135deg, #2b2b2b, #000000); color: #ffffff; }
 
     .btn-outline {
       background: var(--bg-elevated);
@@ -398,48 +460,73 @@
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.14);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.32);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.34);
     }
     .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
 
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+    .btn-warn:hover { background: rgba(245, 158, 11, 0.26); }
+
     .btn-sm {
-      min-height: 40px;
-      padding: 0 14px;
-      font-size: 0.85rem;
-      border-radius: 10px;
+      min-height: 36px;
+      padding: 0 11px;
+      font-size: 0.78rem;
+      border-radius: 9px;
     }
 
     .btn-block { width: 100%; }
 
-    /* ---------- Feature badges ---------- */
+    @property --xu-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    #connectBtn {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+    #connectBtn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 2px;
+      pointer-events: none;
+      background: conic-gradient(from var(--xu-a), rgba(232, 190, 90, 0.35) 0 65%, #ffe7a3 82%, rgba(232, 190, 90, 0.35));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: xu-orbit 4s linear infinite;
+    }
+    @keyframes xu-orbit { to { --xu-a: 360deg; } }
+
     .features-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
       margin-top: 16px;
     }
     .feat-mini {
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 6px;
+      padding: 7px 4px;
       text-align: center;
-      font-size: 0.72rem;
-      line-height: 1.3;
+      font-size: 0.64rem;
+      line-height: 1.35;
       color: var(--text-muted);
+      min-width: 0;
     }
     .feat-mini strong {
       display: block;
       color: var(--text);
-      font-size: 0.8rem;
-      margin-bottom: 2px;
+      font-size: 0.72rem;
     }
 
-    /* ---------- Connected workspace ---------- */
     .workspace { display: none; animation: fadeUp 0.28s ease; }
     .workspace.active { display: block; }
-
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -451,8 +538,8 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 10px 10px 14px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.12));
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: rgba(18, 18, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: var(--radius);
       margin-bottom: 12px;
     }
@@ -467,23 +554,22 @@
     }
     .connected-info > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 
-    /* Tabs */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
       margin-bottom: 12px;
-      background: var(--bg-card);
+      background-color: rgba(18, 18, 18, 0.72);
       padding: 5px;
       border-radius: 14px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.13);
     }
 
     .tab-btn {
       min-height: 46px;
       padding: 0 10px;
-      border: none;
-      border-radius: 10px;
+      border: 1px solid transparent;
+      border-radius: 11px;
       background: transparent;
       color: var(--text-muted);
       font-weight: 600;
@@ -495,15 +581,29 @@
       gap: 7px;
       transition: background 0.2s ease, color 0.2s ease;
     }
-    .tab-btn.active { background: var(--btn); color: #fff; }
+    .tab-btn.active { background: var(--grad); color: #0a0a0a; font-weight: 700; }
+    html[data-theme="light"] .tab-btn.active { background: linear-gradient(135deg, #2b2b2b, #000000); color: #ffffff; }
 
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Drop zone */
+    #unreadBadge {
+      background: #ff1f3d;
+      color: #fff;
+      font-weight: 800;
+      min-width: 20px;
+      text-align: center;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      box-shadow: 0 0 12px #ff1f3d;
+      animation: xu-beat 1.4s infinite;
+    }
+    @keyframes xu-beat { 50% { transform: scale(1.18); } }
+
     .dropzone {
-      border: 2px dashed rgba(255, 255, 255, 0.5);
-      border-radius: var(--radius);
+      border: 2px dashed rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
       padding: 26px 16px 22px;
       text-align: center;
       background: var(--bg-elevated);
@@ -521,7 +621,7 @@
       height: 54px;
       margin: 0 auto 12px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.12);
       color: var(--primary);
       display: flex;
       align-items: center;
@@ -552,7 +652,6 @@
       min-height: 40px;
     }
 
-    /* iOS-style switch built on the original checkbox */
     input[type="checkbox"]#autoDownloadToggle {
       -webkit-appearance: none;
       appearance: none;
@@ -577,7 +676,7 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
       transition: transform 0.2s ease;
     }
-    input[type="checkbox"]#autoDownloadToggle:checked { background: var(--accent); }
+    input[type="checkbox"]#autoDownloadToggle:checked { background: #30d158; }
     input[type="checkbox"]#autoDownloadToggle:checked::after { transform: translateX(18px); }
 
     /* Transfer list */
@@ -586,9 +685,12 @@
     .transfer-item {
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 12px;
       padding: 12px;
+      animation: xu-in 0.28s ease-out both;
     }
+    .transfer-item.xu-done { border-color: rgba(48, 209, 88, 0.45); }
+    .transfer-item.xu-cancelled { opacity: 0.62; }
 
     .transfer-top {
       display: flex;
@@ -618,8 +720,8 @@
       text-transform: uppercase;
       flex-shrink: 0;
     }
-    .badge-send { background: rgba(255, 255, 255, 0.18); color: var(--primary); }
-    .badge-recv { background: rgba(255, 255, 255, 0.18); color: var(--accent); }
+    .badge-send { background: rgba(255, 255, 255, 0.16); color: var(--primary); }
+    .badge-recv { background: rgba(10, 132, 255, 0.2); color: #60a5fa; }
 
     .progress-track {
       width: 100%;
@@ -633,7 +735,7 @@
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--btn), var(--accent));
+      background: linear-gradient(90deg, #0a84ff, #5ac8fa, #30d158);
       border-radius: 999px;
       transition: width 0.12s linear;
     }
@@ -642,12 +744,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
       font-size: 0.78rem;
       color: var(--text-muted);
     }
-    .transfer-bottom > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .transfer-bottom > span:last-child { flex-shrink: 0; }
+    .transfer-bottom > span:first-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tx-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
 
     .empty-state {
       text-align: center;
@@ -662,7 +777,6 @@
       flex-direction: column;
       gap: 10px;
       min-height: 150px;
-      max-height: 52vh;
       max-height: min(52dvh, 440px);
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -670,27 +784,28 @@
       padding: 10px;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      margin-bottom: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
     }
 
     .msg-bubble {
-      padding: 11px 13px;
+      padding: 10px 13px 8px;
       border-radius: 14px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       max-width: 90%;
       overflow-wrap: anywhere;
       word-break: break-word;
+      animation: xu-in 0.25s ease-out both;
     }
     .msg-bubble.me {
       align-self: flex-end;
-      border-color: rgba(255, 255, 255, 0.4);
+      border-color: rgba(255, 255, 255, 0.36);
       background: rgba(255, 255, 255, 0.13);
     }
     .msg-bubble.peer { align-self: flex-start; }
 
-    .msg-text { font-size: 0.95rem; white-space: pre-wrap; margin-bottom: 8px; }
+    .msg-text { font-size: 0.95rem; white-space: pre-wrap; margin-bottom: 6px; }
     .msg-text a { color: var(--primary); text-decoration: underline; }
 
     .msg-footer {
@@ -698,9 +813,32 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--text-muted);
     }
+
+    #xu-typing {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      font-size: 0.8rem;
+      opacity: 0.78;
+      height: 22px;
+      padding-left: 4px;
+      margin-bottom: 6px;
+      visibility: hidden;
+    }
+    #xu-typing.on { visibility: visible; }
+    #xu-typing i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #0a84ff;
+      animation: xu-dot 1s infinite;
+    }
+    #xu-typing i:nth-of-type(2) { animation-delay: 0.15s; }
+    #xu-typing i:nth-of-type(3) { animation-delay: 0.3s; }
+    @keyframes xu-dot { 40% { transform: translateY(-4px); } }
 
     .text-composer {
       display: flex;
@@ -715,7 +853,295 @@
     .send-btn { width: var(--tap); padding: 0; flex-shrink: 0; }
     .send-btn .send-label { display: none; }
 
-    /* Toast */
+    /* =====================================================================
+       AIRDROP BOTTOM-TO-TOP CONTINUOUS TRANSFER ANIMATION
+    ===================================================================== */
+    #airdropStage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9990;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #airdropStage.active { opacity: 1; }
+    #airdropStage.paused .ad-wave,
+    #airdropStage.paused .ad-flyer {
+      animation-play-state: paused !important;
+      opacity: 0.28;
+    }
+
+    .ad-emitter {
+      position: absolute;
+      left: 50%;
+      bottom: -26px;
+      width: 240px;
+      height: 160px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ad-core-glow {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      width: 260px;
+      height: 110px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.55) 0%, rgba(90, 200, 250, 0.22) 45%, transparent 72%);
+      filter: blur(10px);
+    }
+    #airdropStage.recv .ad-core-glow {
+      background: radial-gradient(ellipse at center, rgba(48, 209, 88, 0.5) 0%, rgba(90, 200, 250, 0.2) 45%, transparent 72%);
+    }
+
+    .ad-wave {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: 72px;
+      height: 72px;
+      margin-left: -36px;
+      border-radius: 50%;
+      border: 2px solid rgba(90, 200, 250, 0.72);
+      box-shadow: 0 0 22px rgba(10, 132, 255, 0.35);
+      opacity: 0;
+      animation: adWaveUp 2.1s cubic-bezier(0.16, 0.84, 0.44, 1) infinite;
+    }
+    .ad-wave:nth-child(2) { animation-delay: 0.7s; }
+    .ad-wave:nth-child(3) { animation-delay: 1.4s; }
+
+    #airdropStage.recv .ad-wave {
+      border-color: rgba(48, 209, 88, 0.72);
+      box-shadow: 0 0 22px rgba(48, 209, 88, 0.32);
+      animation-name: adWaveRecv;
+    }
+
+    @keyframes adWaveUp {
+      0% { transform: translateY(10px) scale(0.45); opacity: 0.9; }
+      70% { opacity: 0.38; }
+      100% { transform: translateY(-250px) scale(3.4); opacity: 0; }
+    }
+    @keyframes adWaveRecv {
+      0% { transform: translateY(-220px) scale(2.8); opacity: 0; }
+      35% { opacity: 0.45; }
+      100% { transform: translateY(12px) scale(0.45); opacity: 0.9; }
+    }
+
+    .ad-stream {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .ad-flyer {
+      position: absolute;
+      bottom: -58px;
+      left: var(--ad-x, 50%);
+      width: 44px;
+      height: 52px;
+      margin-left: -22px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(191, 219, 254, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 10px 28px rgba(10, 132, 255, 0.45), 0 0 18px rgba(90, 200, 250, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0a0a0a;
+      font-weight: 800;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      animation: adFlyBottomToTop var(--ad-dur, 1.9s) cubic-bezier(0.22, 0.8, 0.32, 1) infinite;
+      animation-delay: var(--ad-delay, 0s);
+    }
+    .ad-flyer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      background: linear-gradient(225deg, rgba(10, 132, 255, 0.45) 50%, transparent 50%);
+      border-top-right-radius: 12px;
+    }
+
+    @keyframes adFlyBottomToTop {
+      0% {
+        transform: translate3d(0, 12px, 0) scale(0.58) rotate(var(--ad-rot, -6deg));
+        opacity: 0;
+      }
+      14% {
+        opacity: 0.98;
+      }
+      78% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate3d(var(--ad-drift, 0px), -78vh, 0) scale(1.06) rotate(calc(var(--ad-rot, -6deg) * -1));
+        opacity: 0;
+      }
+    }
+
+
+    /* Premium send/receive motion layers */
+    #airdropStage .ad-emitter::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      width: 112px;
+      height: 112px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border: 1px solid rgba(90, 200, 250, .28);
+      box-shadow: 0 0 28px rgba(10,132,255,.18), inset 0 0 24px rgba(10,132,255,.12);
+      animation: adCorePulse 1.8s ease-in-out infinite;
+    }
+    #airdropStage.recv .ad-emitter::before {
+      border-color: rgba(48,209,88,.38);
+      box-shadow: 0 0 30px rgba(48,209,88,.22), inset 0 0 24px rgba(48,209,88,.14);
+      animation-name: adCorePulseRecv;
+    }
+    @keyframes adCorePulse {
+      0%,100% { transform: translateX(-50%) scale(.78); opacity:.35; }
+      50% { transform: translateX(-50%) scale(1.12); opacity:.9; }
+    }
+    @keyframes adCorePulseRecv {
+      0%,100% { transform: translateX(-50%) scale(1.12); opacity:.35; }
+      50% { transform: translateX(-50%) scale(.78); opacity:.95; }
+    }
+    #airdropStage.recv .ad-flyer {
+      animation-name: adFlyTopToBottom;
+      background: linear-gradient(160deg, rgba(220,255,229,.98), rgba(48,209,88,.78));
+      box-shadow: 0 10px 28px rgba(48,209,88,.34), 0 0 20px rgba(48,209,88,.28);
+    }
+    #airdropStage.recv .ad-flyer::after {
+      background: linear-gradient(225deg, rgba(48,209,88,.48) 50%, transparent 50%);
+    }
+    @keyframes adFlyTopToBottom {
+      0% { transform: translate3d(0,-78vh,0) scale(1.06) rotate(var(--ad-rot, 6deg)); opacity:0; }
+      16% { opacity:.98; }
+      82% { opacity:.86; }
+      100% { transform: translate3d(var(--ad-drift, 0px),12px,0) scale(.58) rotate(calc(var(--ad-rot, 6deg) * -1)); opacity:0; }
+    }
+    #airdropStage .ad-pill { backdrop-filter: blur(14px); }
+    #airdropStage .ad-pill-dot { animation: xu-beat 1s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      #airdropStage *, #airdropStage *::before { animation-duration: 3s !important; }
+    }
+
+
+    /* Extra floating glass bubbles: mixed tiny-to-large sizes */
+    .ad-bubbles {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .ad-bubble {
+      position: absolute;
+      left: var(--b-x);
+      bottom: calc(-1 * var(--b-size) - 12px);
+      width: var(--b-size);
+      height: var(--b-size);
+      border-radius: 50%;
+      opacity: 0;
+      border: 1px solid rgba(220, 245, 255, .72);
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255,255,255,.98) 0 8%, rgba(255,255,255,.48) 16%, transparent 42%),
+        radial-gradient(circle at 65% 72%, rgba(10,132,255,.30), rgba(90,200,250,.08) 62%, rgba(255,255,255,.12));
+      box-shadow:
+        0 0 7px rgba(90,200,250,.40),
+        inset 0 0 5px rgba(255,255,255,.55);
+      animation: adBubbleRise var(--b-dur,3s) linear var(--b-delay,0s) infinite;
+      will-change: transform, opacity;
+    }
+    .ad-bubble::after {
+      content: "";
+      position: absolute;
+      width: 23%;
+      height: 23%;
+      left: 23%;
+      top: 19%;
+      border-radius: 50%;
+      background: rgba(255,255,255,.95);
+      filter: blur(.3px);
+    }
+    #airdropStage.recv .ad-bubble {
+      border-color: rgba(210,255,224,.82);
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255,255,255,.98) 0 8%, rgba(255,255,255,.48) 16%, transparent 42%),
+        radial-gradient(circle at 65% 72%, rgba(48,209,88,.30), rgba(110,240,160,.08) 62%, rgba(255,255,255,.12));
+      box-shadow:
+        0 0 8px rgba(48,209,88,.42),
+        inset 0 0 5px rgba(255,255,255,.58);
+      animation-name: adBubbleFall;
+    }
+    @keyframes adBubbleRise {
+      0% { transform: translate3d(0,0,0) scale(.55); opacity: 0; }
+      12% { opacity: var(--b-alpha,.65); }
+      78% { opacity: calc(var(--b-alpha,.65) * .8); }
+      100% { transform: translate3d(var(--b-drift,20px),-112vh,0) scale(1.12); opacity: 0; }
+    }
+    @keyframes adBubbleFall {
+      0% { transform: translate3d(0,-112vh,0) scale(1.12); opacity: 0; }
+      15% { opacity: var(--b-alpha,.65); }
+      82% { opacity: calc(var(--b-alpha,.65) * .8); }
+      100% { transform: translate3d(var(--b-drift,20px),0,0) scale(.55); opacity: 0; }
+    }
+    #airdropStage.paused .ad-bubble {
+      animation-play-state: paused !important;
+      opacity: .25;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #airdropStage .ad-bubble { animation-duration: 7s !important; }
+    }
+
+    .ad-pill {
+      position: absolute;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(18, 22, 30, 0.86);
+      border: 1px solid rgba(90, 200, 250, 0.45);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      white-space: nowrap;
+    }
+    .ad-pill-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #0a84ff;
+      box-shadow: 0 0 12px #0a84ff;
+      animation: adDotPulse 1s ease-in-out infinite;
+    }
+    #airdropStage.recv .ad-pill-dot {
+      background: #30d158;
+      box-shadow: 0 0 12px #30d158;
+    }
+    #airdropStage.paused .ad-pill-dot {
+      background: #f59e0b;
+      box-shadow: 0 0 10px #f59e0b;
+      animation: none;
+    }
+    @keyframes adDotPulse { 50% { transform: scale(1.4); opacity: 0.65; } }
+
     .toast {
       position: fixed;
       bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -724,7 +1150,7 @@
       width: max-content;
       max-width: calc(100vw - 32px);
       text-align: center;
-      background: #231f4d;
+      background: rgba(14, 14, 14, 0.96);
       color: #fff;
       padding: 11px 18px;
       border-radius: 16px;
@@ -734,12 +1160,11 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       opacity: 0;
       transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 999;
+      z-index: 9999;
       pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Footer */
     footer {
       text-align: center;
       padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
@@ -748,18 +1173,37 @@
       position: relative;
       z-index: 1;
     }
-    footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .footer-credit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 5px;
+      font-size: 0.76rem;
+      opacity: 0.78;
+    }
+    .xiam-credit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 49px;
+      min-height: 26px;
+      padding: 2px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-decoration: none;
+    }
 
-    /* Desktop-only wording (hidden on touch screens) */
     .only-pointer { display: none; }
 
-    /* ---------- Larger screens ---------- */
     @media (min-width: 721px) {
       .container { padding-top: calc(22px + env(safe-area-inset-top, 0px)); }
       header { padding: 14px 18px; margin-bottom: 18px; }
-      .brand-icon { width: 42px; height: 42px; }
-      .brand h1 { font-size: 1.15rem; }
-      .hero { font-size: 0.98rem; padding-bottom: 18px; }
       .grid-2 { grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
       .card { padding: 22px; }
       .code-actions { max-width: 280px; margin: 0 auto; }
@@ -774,598 +1218,17 @@
       .icon-btn:hover { border-color: var(--primary); }
     }
 
-    /* ---------- Very small phones ---------- */
-    @media (max-width: 380px) {
-      .container { padding-left: calc(10px + env(safe-area-inset-left, 0px)); padding-right: calc(10px + env(safe-area-inset-right, 0px)); }
-      .card { padding: 14px; }
-      .status-pill span:last-child { max-width: 5.6rem; }
-      .tab-btn { font-size: 0.86rem; padding: 0 6px; }
-      .tab-btn svg { display: none; }
-      .features-strip { gap: 6px; }
-    }
-
+    @keyframes xu-in { from { opacity: 0; transform: translateY(8px); } }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-    }
-
-    /* =====================================================================
-       BLACK PREMIUM THEME — black / white / grey only
-    ===================================================================== */
-    :root { --grad: linear-gradient(135deg, #ffffff 0%, #d9d9d9 55%, #9a9a9a 100%); }
-
-    /* soft spotlight background */
-    .bg-glow { background: none; overflow: hidden; }
-    .bg-glow::before, .bg-glow::after, body::before {
-      content: "";
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      will-change: transform;
-    }
-    .bg-glow::before {
-      width: 80vmax; height: 80vmax; top: -42vmax; left: 50%; margin-left: -40vmax;
-      background: radial-gradient(circle, var(--blob1), transparent 62%);
-      animation: driftA 40s ease-in-out infinite alternate;
-    }
-    .bg-glow::after {
-      width: 70vmax; height: 70vmax; bottom: -40vmax; right: -30vmax;
-      background: radial-gradient(circle, var(--blob2), transparent 62%);
-      animation: driftB 46s ease-in-out infinite alternate;
-    }
-    body::before {
-      position: fixed;
-      width: 50vmax; height: 50vmax; bottom: 10%; left: -25vmax;
-      background: radial-gradient(circle, var(--blob3), transparent 62%);
-      z-index: 0;
-      animation: driftC 52s ease-in-out infinite alternate;
-    }
-    @keyframes driftA { to { transform: translate(8vmax, 6vmax) scale(1.06); } }
-    @keyframes driftB { to { transform: translate(-8vmax, -5vmax) scale(1.05); } }
-    @keyframes driftC { to { transform: translate(10vmax, -4vmax) scale(0.96); } }
-
-    /* black glass surfaces */
-    header, .card, .tabs, .connected-bar, .toast {
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      backdrop-filter: blur(18px) saturate(140%);
-    }
-    header, .card, .tabs {
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      html[data-theme="dark"] { --bg-card: #121212; --bg-elevated: #1a1a1a; }
-      html[data-theme="light"] { --bg-card: #ffffff; --bg-elevated: #f6f4ef; }
-    }
-
-    /* white / silver buttons with black text */
-    .btn-primary, .tab-btn.active, .brand-icon { background: var(--grad); color: #0a0a0a; }
-    .btn-primary { font-weight: 700; box-shadow: 0 8px 22px rgba(255, 255, 255, 0.12); }
-    .btn-primary:hover { background: var(--grad); filter: brightness(0.94); }
-    .btn-primary:disabled { box-shadow: none; }
-    .tab-btn.active { font-weight: 700; }
-    .progress-bar { background: linear-gradient(90deg, #6b6b6b, #cfcfcf, #ffffff); }
-
-    .room-code {
-      background: linear-gradient(180deg, #ffffff 0%, #9a9a9a 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .code-box { border: 1px solid rgba(255, 255, 255, 0.18); background: var(--bg-elevated); }
-    .dropzone { border-color: rgba(255, 255, 255, 0.28); }
-    .badge-send { color: var(--primary); }
-
-    input[type="text"]:focus, textarea:focus {
-      border-color: rgba(255, 255, 255, 0.55);
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
-    }
-
-    .toast { background: rgba(14, 14, 14, 0.92); }
-
-    /* light mode: black buttons, grey accents */
-    html[data-theme="light"] header,
-    html[data-theme="light"] .card,
-    html[data-theme="light"] .tabs { box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
-    html[data-theme="light"] .btn-primary,
-    html[data-theme="light"] .tab-btn.active,
-    html[data-theme="light"] .brand-icon { background: linear-gradient(135deg, #2b2b2b, #000000); color: #ffffff; }
-    html[data-theme="light"] .btn-primary { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22); }
-    html[data-theme="light"] .btn-primary:hover { background: linear-gradient(135deg, #2b2b2b, #000000); filter: brightness(1.25); }
-    html[data-theme="light"] .progress-bar { background: linear-gradient(90deg, #9a9a9a, #4a4a4a, #111111); }
-    html[data-theme="light"] .room-code {
-      background: linear-gradient(180deg, #111111 0%, #5a5a5a 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-    html[data-theme="light"] .code-box { border-color: rgba(0, 0, 0, 0.18); }
-    html[data-theme="light"] .dropzone { border-color: rgba(0, 0, 0, 0.28); }
-    html[data-theme="light"] .dropzone:active,
-    html[data-theme="light"] .dropzone.dragover { background: rgba(0, 0, 0, 0.05); }
-    html[data-theme="light"] .dropzone-icon { background: rgba(0, 0, 0, 0.07); }
-    html[data-theme="light"] .badge-send,
-    html[data-theme="light"] .badge-recv { background: rgba(0, 0, 0, 0.08); }
-    html[data-theme="light"] .msg-bubble.me { background: rgba(0, 0, 0, 0.06); border-color: rgba(0, 0, 0, 0.2); }
-    html[data-theme="light"] .connected-bar { background: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.15); }
-    html[data-theme="light"] input[type="text"]:focus,
-    html[data-theme="light"] textarea:focus { border-color: rgba(0, 0, 0, 0.5); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1); }
-
-    /* =====================================================================
-       ROUND ORBS behind the glass (black / white / grey)
-    ===================================================================== */
-    .bg-glow::before, .bg-glow::after, body::before { display: none; }
-    .bg-glow { background: radial-gradient(900px circle at 50% -10%, rgba(255, 255, 255, 0.07), transparent 60%); }
-
-    .orbs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-    .orb {
-      position: absolute;
-      display: block;
-      border-radius: 50%;
-      will-change: transform;
-    }
-    /* glossy white sphere */
-    .o1 {
-      width: clamp(170px, 58vmin, 520px); height: clamp(170px, 58vmin, 520px);
-      top: 7vh; left: -9vmin;
-      background: radial-gradient(circle at 30% 26%, #ffffff 0%, #d2d2d2 16%, #7a7a7a 46%, #1d1d1d 80%, #000 100%);
-      box-shadow: inset -18px -26px 56px rgba(0, 0, 0, 0.55), 0 0 90px rgba(255, 255, 255, 0.10);
-      animation: floatA 16s ease-in-out infinite alternate;
-    }
-    /* outline ring */
-    .o2 {
-      width: clamp(200px, 72vmin, 640px); height: clamp(200px, 72vmin, 640px);
-      top: 40vh; right: -16vmin;
-      border: 3px solid rgba(255, 255, 255, 0.55);
-      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%);
-      animation: floatB 20s ease-in-out infinite alternate;
-    }
-    /* black glossy sphere */
-    .o3 {
-      width: clamp(130px, 44vmin, 400px); height: clamp(130px, 44vmin, 400px);
-      bottom: -8vh; left: 14%;
-      background: radial-gradient(circle at 30% 26%, #8c8c8c 0%, #3a3a3a 26%, #0b0b0b 62%, #000 100%);
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22), 0 0 70px rgba(255, 255, 255, 0.07);
-      animation: floatC 18s ease-in-out infinite alternate;
-    }
-    /* small crisp sphere */
-    .o4 {
-      width: clamp(46px, 15vmin, 150px); height: clamp(46px, 15vmin, 150px);
-      top: 21vh; right: 20%;
-      background: radial-gradient(circle at 30% 26%, #ffffff 0%, #bdbdbd 40%, #3a3a3a 100%);
-      box-shadow: inset -6px -9px 18px rgba(0, 0, 0, 0.5);
-      animation: floatB 13s ease-in-out infinite alternate-reverse;
-    }
-    @keyframes floatA { to { transform: translate(5vmin, 4vmin); } }
-    @keyframes floatB { to { transform: translate(-4vmin, -5vmin); } }
-    @keyframes floatC { to { transform: translate(6vmin, -3vmin); } }
-
-    /* make the glass itself easier to see */
-    header, .card, .tabs, .connected-bar {
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
-      backdrop-filter: blur(20px) saturate(150%);
-    }
-    header, .card, .tabs {
-      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 60%);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    /* light mode orbs */
-    html[data-theme="light"] .o1 {
-      background: radial-gradient(circle at 30% 26%, #9a9a9a 0%, #4a4a4a 32%, #111 70%, #000 100%);
-      box-shadow: inset -14px -20px 44px rgba(0, 0, 0, 0.5), 0 24px 60px rgba(0, 0, 0, 0.22);
-    }
-    html[data-theme="light"] .o2 { border-color: rgba(0, 0, 0, 0.55); background: radial-gradient(circle at 35% 30%, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0) 60%); }
-    html[data-theme="light"] .o3 {
-      background: radial-gradient(circle at 30% 26%, #ffffff 0%, #d6d6d6 40%, #8c8c8c 100%);
-      box-shadow: inset -12px -18px 40px rgba(0, 0, 0, 0.25), 0 20px 50px rgba(0, 0, 0, 0.2);
-    }
-    html[data-theme="light"] .o4 { background: radial-gradient(circle at 30% 26%, #777 0%, #1a1a1a 60%, #000 100%); box-shadow: none; }
-    html[data-theme="light"] .bg-glow { background: none; }
-    html[data-theme="light"] header,
-    html[data-theme="light"] .card { background-color: rgba(255, 255, 255, 0.42); background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.15) 70%); border-color: rgba(255, 255, 255, 0.9); }
-    html[data-theme="light"] .tabs { background-color: rgba(255, 255, 255, 0.4); background-image: none; border-color: rgba(255, 255, 255, 0.9); }
-
-    /* more transparent panels */
-    header, .card, .tabs {
-      background-color: rgba(0, 0, 0, 0.18);
-      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 60%);
-      border-color: rgba(255, 255, 255, 0.22);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
-      backdrop-filter: blur(14px) saturate(160%);
-    }
-    html[data-theme="light"] header,
-    html[data-theme="light"] .card {
-      background-color: rgba(255, 255, 255, 0.24);
-      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06) 70%);
-    }
-    html[data-theme="light"] .tabs { background-color: rgba(255, 255, 255, 0.24); }
-
-    /* =====================================================================
-       PERFORMANCE (phones)
-    ===================================================================== */
-    /* cheap shadows: no big outer glows that must be re-blurred */
-    .o1, html[data-theme="light"] .o1 { box-shadow: inset -18px -26px 56px rgba(0, 0, 0, 0.5); }
-    .o3 { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22); }
-    html[data-theme="light"] .o3 { box-shadow: inset -12px -18px 40px rgba(0, 0, 0, 0.25); }
-    .orb { contain: layout paint style; }
-    .transfer-item, .msg-bubble { contain: layout paint; }
-
-    /* toast + connected bar never need live blur */
-    .toast, .connected-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
-    .toast { background: rgba(14, 14, 14, 0.96); }
-
-    @media (max-width: 720px), (pointer: coarse) {
-      /* background stays still on touch devices */
-      .orb { animation: none !important; will-change: auto; }
-      /* lighter blur, no saturate pass */
-      header, .card, .tabs {
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-      }
-      /* the transfer screen updates constantly: use a plain translucent panel */
-      .workspace .card, .workspace .tabs {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background-color: rgba(14, 14, 14, 0.78);
-      }
-      html[data-theme="light"] .workspace .card,
-      html[data-theme="light"] .workspace .tabs { background-color: rgba(255, 255, 255, 0.72); }
-    }
-
-    /* lite mode (older / low-memory phones, or add ?lite=1 to the address) */
-    html.lite .orb { animation: none !important; will-change: auto; }
-    html.lite header, html.lite .card, html.lite .tabs {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      background-color: rgba(16, 16, 16, 0.80);
-    }
-    html.lite[data-theme="light"] header,
-    html.lite[data-theme="light"] .card,
-    html.lite[data-theme="light"] .tabs { background-color: rgba(255, 255, 255, 0.74); }
-
-    /* profile picture */
-    .brand-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex-shrink: 0;
-      display: block;
-      background: #000;
-      border: 1.5px solid rgba(255, 255, 255, 0.4);
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
-    }
-    html[data-theme="light"] .brand-avatar { border-color: rgba(0, 0, 0, 0.25); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05); }
-    @media (min-width: 721px) { .brand-avatar { width: 44px; height: 44px; } }
-
-    /* "Ready to Pair" state is not shown */
-    .status-pill.ready { display: none; }
-
-
-    @media (max-width: 480px) {
-      .status-pill { padding: 0 12px; }
-      .status-pill span:last-child { display: none; }
-    }
-
-    /* keep the tagline readable over the bright orb */
-    html[data-theme="dark"] .hero { color: rgba(255, 255, 255, 0.82); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75); }
-
-    @media (prefers-reduced-motion: reduce) {
-      .orb { animation: none !important; }
-    }
-  
-    /* ===== XIAM PREMIUM MOTION + BOXED UI ===== */
-    .footer-credit {
-      display: inline-flex; align-items: center; justify-content: center;
-      gap: 7px; margin-bottom: 5px; font-size: .76rem; letter-spacing: .025em;
-    }
-    .xiam-credit {
-      position: relative; display: inline-flex; align-items: center; justify-content: center;
-      min-width: 49px; min-height: 26px; padding: 2px 10px; overflow: hidden;
-      border: 1px solid rgba(255,255,255,.34); border-radius: 8px;
-      color: var(--text) !important;
-      background: linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.035));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 14px rgba(0,0,0,.24);
-      font-size: .72rem; font-weight: 850; letter-spacing: .13em; text-decoration: none;
-      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
-      animation: xiamCreditGlow 2.8s ease-in-out infinite;
-    }
-    .xiam-credit::after {
-      content: ""; position: absolute; top: -60%; left: -75%; width: 45%; height: 220%;
-      transform: rotate(25deg); background: rgba(255,255,255,.22);
-      animation: xiamShine 4s ease-in-out infinite;
-    }
-    .xiam-credit:hover { transform: translateY(-2px) scale(1.04); border-color: rgba(255,255,255,.8); }
-    .footer-note { font-size: .72rem; opacity: .78; }
-
-    /* Consistent compact box edges for all interactive controls */
-    button, .btn, .tab-btn, .icon-btn, .qr-details, .dropzone,
-    input[type="text"], textarea, .transfer-item, .msg-bubble, .feat-mini {
-      border-radius: 11px;
-      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, filter .22s ease;
-    }
-    button, .btn, .tab-btn, .icon-btn {
-      border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 4px 12px rgba(0,0,0,.16);
-      position: relative;
-      overflow: hidden;
-    }
-    button::after, .btn::after, .tab-btn::after, .icon-btn::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(110deg,transparent 20%,rgba(255,255,255,.13) 48%,transparent 72%);
-      transform: translateX(-130%);
-      transition: transform .55s ease;
-    }
-    button:hover::after, .btn:hover::after, .tab-btn:hover::after, .icon-btn:hover::after {
-      transform: translateX(130%);
-    }
-    button:hover, .btn:hover, .tab-btn:hover, .icon-btn:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255,255,255,.48);
-      box-shadow: 0 7px 18px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.1);
-    }
-    button:active, .btn:active, .tab-btn:active, .icon-btn:active {
-      transform: translateY(1px) scale(.96);
-      filter: brightness(1.15);
-    }
-    button:disabled, .btn:disabled { transform: none; animation: none; }
-
-    /* Entrance motion for main panels and repeated content */
-    header, .card, .connected-bar, .code-box, .features-strip, footer {
-      animation: xiamRise .65s cubic-bezier(.2,.75,.25,1) both;
-    }
-    .card:nth-child(2) { animation-delay: .10s; }
-    .feat-mini { animation: xiamRise .55s ease both; }
-    .feat-mini:nth-child(2) { animation-delay: .08s; }
-    .feat-mini:nth-child(3) { animation-delay: .16s; }
-    .dropzone { animation: xiamSoftPulse 3.2s ease-in-out infinite; }
-    .dropzone-icon { animation: xiamFloat 3s ease-in-out infinite; }
-    .progress-bar { background-size: 200% 100%; animation: xiamProgressShine 2.2s linear infinite; }
-    .card:hover, .transfer-item:hover, .feat-mini:hover {
-      border-color: rgba(255,255,255,.3);
-      box-shadow: 0 12px 28px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.08);
-    }
-    .room-code { animation: xiamCodeGlow 3s ease-in-out infinite; }
-
-    @keyframes xiamRise {
-      from { opacity: 0; transform: translateY(13px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes xiamSoftPulse {
-      0%,100% { box-shadow: 0 0 0 rgba(255,255,255,0); }
-      50% { box-shadow: 0 0 22px rgba(255,255,255,.09); }
-    }
-    @keyframes xiamCreditGlow {
-      0%,100% { box-shadow: 0 3px 10px rgba(0,0,0,.2); }
-      50% { box-shadow: 0 4px 16px rgba(255,255,255,.15); }
-    }
-    @keyframes xiamShine {
-      0%,55% { left: -75%; }
-      85%,100% { left: 140%; }
-    }
-    @keyframes xiamFloat {
-      0%,100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes xiamProgressShine {
-      from { background-position: 100% 0; }
-      to { background-position: -100% 0; }
-    }
-    @keyframes xiamCodeGlow {
-      0%,100% { filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
-      50% { filter: drop-shadow(0 0 9px rgba(255,255,255,.22)); }
-    }
-    html[data-theme="light"] .xiam-credit {
-      color: #111 !important; border-color: rgba(0,0,0,.2);
-      background: linear-gradient(145deg,rgba(0,0,0,.08),rgba(0,0,0,.015));
-    }
-    html[data-theme="light"] button:hover, html[data-theme="light"] .btn:hover,
-    html[data-theme="light"] .tab-btn:hover, html[data-theme="light"] .icon-btn:hover {
-      border-color: rgba(0,0,0,.35); box-shadow: 0 7px 18px rgba(0,0,0,.10);
-    }
-    @media (hover: none) {
-      button:active, .btn:active, .tab-btn:active, .icon-btn:active {
-        transform: scale(.96); box-shadow: 0 0 16px rgba(255,255,255,.13);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .xiam-credit, .xiam-credit::after, button::after, .btn::after, .tab-btn::after,
-      .icon-btn::after, header, .card, .connected-bar, .code-box, .features-strip,
-      footer, .feat-mini, .dropzone, .dropzone-icon, .progress-bar, .room-code {
-        animation: none !important; transition: none !important;
-      }
-    }
-
-
-    /* ===== XIAM VISIBLE NEON ANIMATIONS ===== */
-    #appTitle {
-      display: inline-block;
-      background: linear-gradient(100deg, #f8fafc 0%, #a5f3fc 22%, #ffffff 42%, #67e8f9 62%, #f8fafc 82%);
-      background-size: 240% auto;
-      -webkit-background-clip: text; background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: xiamTitleShimmer 3.2s linear infinite, xiamTitleGlow 2.4s ease-in-out infinite;
-    }
-    .card, .tabs, .connected-bar, .code-box, .features-strip,
-    .dropzone, .status-pill, .transfer-item, .feat-mini {
-      animation: xiamBoxPulse 3.4s ease-in-out infinite;
-    }
-    .card:nth-of-type(2n), .feat-mini:nth-child(2n), .transfer-item:nth-child(2n) {
-      animation-delay: -1.7s;
-    }
-    button:not(:disabled), .btn:not(:disabled), .tab-btn, .icon-btn {
-      animation: xiamButtonGlow 2.8s ease-in-out infinite;
-    }
-    .xiam-credit {
-      color: #a5f3fc !important;
-      border-color: rgba(103,232,249,.7);
-      background: linear-gradient(120deg, rgba(8,145,178,.22), rgba(255,255,255,.07), rgba(8,145,178,.22));
-      background-size: 220% 100%;
-      animation: xiamCreditGlow 2s ease-in-out infinite, xiamCreditSweep 3s linear infinite;
-      text-shadow: 0 0 8px rgba(34,211,238,.65);
-    }
-    .xiam-credit::after { animation-duration: 2.6s; }
-    html[data-theme="light"] #appTitle {
-      background-image: linear-gradient(100deg, #111827 0%, #0891b2 25%, #334155 48%, #0e7490 72%, #111827 100%);
-      background-size: 240% auto;
-    }
-    html[data-theme="light"] .xiam-credit {
-      color: #075985 !important; border-color: rgba(8,145,178,.55);
-      text-shadow: 0 0 7px rgba(8,145,178,.22);
-    }
-    @keyframes xiamTitleShimmer {
-      0% { background-position: 100% center; }
-      100% { background-position: -140% center; }
-    }
-    @keyframes xiamTitleGlow {
-      0%,100% { filter: drop-shadow(0 0 1px rgba(34,211,238,.12)); }
-      50% { filter: drop-shadow(0 0 9px rgba(34,211,238,.62)); }
-    }
-    @keyframes xiamBoxPulse {
-      0%,100% { border-color: var(--border); box-shadow: 0 0 0 rgba(34,211,238,0), inset 0 1px 0 rgba(255,255,255,.035); }
-      50% { border-color: rgba(103,232,249,.48); box-shadow: 0 0 16px rgba(34,211,238,.10), inset 0 0 12px rgba(34,211,238,.035); }
-    }
-    @keyframes xiamButtonGlow {
-      0%,100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 3px 10px rgba(0,0,0,.14); }
-      50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 13px rgba(34,211,238,.18); }
-    }
-    @keyframes xiamCreditSweep {
-      0% { background-position: 100% 0; }
-      100% { background-position: -120% 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #appTitle, .card, .tabs, .connected-bar, .code-box, .features-strip,
-      .dropzone, .status-pill, .transfer-item, .feat-mini,
-      button:not(:disabled), .btn:not(:disabled), .tab-btn, .icon-btn {
-        animation: none !important;
-      }
-    }
-
-
-
-    /* ===== XIAM CLEAN MONOCHROME / ORBIT FINISH ===== */
-    :root { --grad: linear-gradient(135deg, #f5f5f5, #bdbdbd 58%, #eeeeee); }
-    .orbs, .orb { display: none !important; }
-    .bg-glow {
-      background: radial-gradient(ellipse 62% 34% at 50% 0%, rgba(255,255,255,.075), transparent 72%) !important;
-    }
-
-    /* The wordmark stays perfectly still; only the fine orbit moves. */
-    .brand { position: relative; isolation: isolate; }
-    #appTitle {
-      position: relative;
-      display: inline-block;
-      z-index: 1;
-      color: #f4f4f4 !important;
-      background: none !important;
-      -webkit-text-fill-color: currentColor !important;
-      text-shadow: 0 2px 18px rgba(255,255,255,.12) !important;
-      filter: none !important;
-      animation: none !important;
-      letter-spacing: .035em;
-    }
-    #appTitle::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      width: 118%; height: 145%;
-      left: -9%; top: -23%;
-      border: 1px solid rgba(235,235,235,.24);
-      border-left-color: rgba(255,255,255,.04);
-      border-right-color: rgba(255,255,255,.04);
-      border-radius: 50%;
-      transform: rotate(-13deg);
-      pointer-events: none;
-    }
-    #appTitle::after {
-      content: "";
-      position: absolute;
-      z-index: 2;
-      width: 5px; height: 5px;
-      top: -12px; left: 50%;
-      border-radius: 50%;
-      background: #f1f1f1;
-      box-shadow: 0 0 5px rgba(255,255,255,.55), 0 0 13px rgba(255,255,255,.18);
-      transform-origin: -34px 25px;
-      animation: xiamOrbit 8s linear infinite;
-      pointer-events: none;
-    }
-    @keyframes xiamOrbit { to { transform: rotate(360deg); } }
-
-    /* Restrained glass: blur only on major surfaces, not text or controls. */
-    header, .card, .tabs, .connected-bar {
-      -webkit-backdrop-filter: blur(12px) !important;
-      backdrop-filter: blur(12px) !important;
-      background-color: rgba(18,18,18,.72) !important;
-      background-image: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.012)) !important;
-      border-color: rgba(255,255,255,.13) !important;
-      box-shadow: 0 14px 38px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.055) !important;
-    }
-    .card, .tabs, .connected-bar, .code-box, .features-strip,
-    .dropzone, .status-pill, .transfer-item, .feat-mini {
-      animation: none !important;
-      border-color: rgba(255,255,255,.15);
-    }
-    .card, .tabs, .connected-bar, .code-box, .features-strip, .dropzone,
-    .transfer-item, .feat-mini {
-      transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
-    }
-    .card:hover, .dropzone:hover, .transfer-item:hover, .feat-mini:hover {
-      border-color: rgba(255,255,255,.32) !important;
-      box-shadow: 0 12px 32px rgba(0,0,0,.34), 0 0 18px rgba(255,255,255,.045) !important;
-    }
-    button:not(:disabled), .btn:not(:disabled), .tab-btn, .icon-btn {
-      animation: none !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.075), 0 4px 12px rgba(0,0,0,.2) !important;
-    }
-    button:hover, .btn:hover, .tab-btn:hover, .icon-btn:hover {
-      box-shadow: 0 6px 18px rgba(255,255,255,.075), inset 0 1px 0 rgba(255,255,255,.1) !important;
-    }
-    .dropzone { animation: none !important; }
-    .dropzone-icon { animation: none !important; }
-    .progress-bar { animation: none !important; }
-    .room-code { animation: none !important; }
-    .footer-note { display: none !important; }
-    .footer-credit { opacity: .72; }
-    .xiam-credit {
-      color: #ededed !important;
-      border-color: rgba(255,255,255,.2) !important;
-      background: rgba(255,255,255,.045) !important;
-      text-shadow: none !important;
-      animation: none !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.08) !important;
-    }
-    .xiam-credit::after { animation: none !important; opacity: .18; }
-
-    html[data-theme="light"] #appTitle { color: #171717 !important; text-shadow: 0 2px 14px rgba(0,0,0,.10) !important; }
-    html[data-theme="light"] #appTitle::before { border-color: rgba(0,0,0,.18); border-left-color: transparent; border-right-color: transparent; }
-    html[data-theme="light"] #appTitle::after { background: #222; box-shadow: 0 0 8px rgba(0,0,0,.25); }
-    html[data-theme="light"] header, html[data-theme="light"] .card,
-    html[data-theme="light"] .tabs, html[data-theme="light"] .connected-bar {
-      background-color: rgba(255,255,255,.78) !important;
-      background-image: linear-gradient(145deg, rgba(255,255,255,.8), rgba(255,255,255,.5)) !important;
-      border-color: rgba(0,0,0,.1) !important;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #appTitle::after { animation: none !important; }
-    }
-
-</style>
-  
-<script>window.DROP_CFG={"name":"XIAM DROPPING","prefix":"drop-xiam-dropping-8nxk9-"};</script></head>
+      #appTitle::after, #connectBtn::before, .brand-avatar, #unreadBadge { animation: none !important; }
+    }
+  </style>
+  <script>window.DROP_CFG={"name":"XIAM DROPPING","prefix":"drop-xiam-dropping-8nxk9-"};</script>
+</head>
 <body>
-  <div class="bg-glow"></div>
-  <div class="orbs" aria-hidden="true">
-    <i class="orb o1"></i>
-    <i class="orb o2"></i>
-    <i class="orb o3"></i>
-    <i class="orb o4"></i>
-  </div>
-
   <div class="container">
-    <!-- Header -->
     <header>
-      <div class="brand">
+      <div class="brand" id="brandReload" role="button" tabindex="0" aria-label="Reload XIAM DROPPING">
         <img class="brand-avatar" src="data:image/webp;base64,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" alt="XIAM DROPPING" width="44" height="44" decoding="async">
         <h1 id="appTitle">XIAM DROPPING</h1>
       </div>
@@ -1393,10 +1256,9 @@
 
     <!-- Connection setup screen -->
     <section id="setupSection">
-      <p class="hero" id="appTagline">PRIVATE • FAST • PEER-TO-PEER</p>
+      <p class="hero" id="appTagline">ONE TAP CLOSER TO INSTANT SHARING</p>
 
       <div class="grid-2">
-        <!-- Your code / QR -->
         <div class="card">
           <div class="card-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2">
@@ -1429,7 +1291,6 @@
           </details>
         </div>
 
-        <!-- Connect to another device -->
         <div class="card">
           <div class="card-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2">
@@ -1468,13 +1329,12 @@
     <section id="workspaceSection" class="workspace">
       <div class="connected-bar">
         <div class="connected-info">
-          <span class="status-dot" style="background:var(--accent); box-shadow:0 0 8px var(--accent);"></span>
+          <span class="status-dot" style="background:#30d158; box-shadow:0 0 8px #30d158;"></span>
           <span>Connected to <strong id="remoteCodeLabel" style="font-family:ui-monospace,Menlo,monospace; color:var(--accent); letter-spacing:0.06em;">------</strong></span>
         </div>
         <button class="btn btn-danger btn-sm" id="disconnectBtn">Disconnect</button>
       </div>
 
-      <!-- Tabs -->
       <div class="tabs">
         <button class="tab-btn active" data-tab="filesTab">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1489,7 +1349,7 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
           Text &amp; Links
-          <span id="unreadBadge" style="display:none; background:var(--accent); color:#fff; padding:1px 7px; border-radius:99px; font-size:0.72rem;">0</span>
+          <span id="unreadBadge" style="display:none;">0</span>
         </button>
       </div>
 
@@ -1532,6 +1392,10 @@
           </div>
         </div>
 
+        <div id="xu-typing" aria-live="polite">
+          <span>typing...</span><i></i><i></i><i></i>
+        </div>
+
         <div class="text-composer">
           <textarea id="textInput" rows="1" placeholder="Paste a link or type a message..." aria-label="Message"></textarea>
           <button class="btn btn-primary send-btn" id="sendTextBtn" aria-label="Send message">
@@ -1550,45 +1414,103 @@
     </div>
   </footer>
 
+  <!-- Continuous bottom-to-top AirDrop transfer overlay -->
+  <div id="airdropStage" aria-hidden="true">
+    <div class="ad-emitter">
+      <div class="ad-core-glow"></div>
+      <div class="ad-wave"></div>
+      <div class="ad-wave"></div>
+      <div class="ad-wave"></div>
+    </div>
+    <div class="ad-stream">
+    <div class="ad-bubbles" aria-hidden="true">
+      <span class="ad-bubble" style="--b-size:5px;--b-x:8%;--b-dur:2.4s;--b-delay:-0.0s;--b-drift:-34px;--b-alpha:0.48;"></span>
+      <span class="ad-bubble" style="--b-size:7px;--b-x:17%;--b-dur:2.74s;--b-delay:-0.29s;--b-drift:-22px;--b-alpha:0.62;"></span>
+      <span class="ad-bubble" style="--b-size:9px;--b-x:27%;--b-dur:3.08s;--b-delay:-0.58s;--b-drift:18px;--b-alpha:0.72;"></span>
+      <span class="ad-bubble" style="--b-size:12px;--b-x:38%;--b-dur:3.42s;--b-delay:-0.87s;--b-drift:31px;--b-alpha:0.55;"></span>
+      <span class="ad-bubble" style="--b-size:16px;--b-x:48%;--b-dur:3.76s;--b-delay:-1.16s;--b-drift:-12px;--b-alpha:0.82;"></span>
+      <span class="ad-bubble" style="--b-size:21px;--b-x:58%;--b-dur:4.1s;--b-delay:-1.45s;--b-drift:25px;--b-alpha:0.66;"></span>
+      <span class="ad-bubble" style="--b-size:27px;--b-x:69%;--b-dur:4.44s;--b-delay:-1.74s;--b-drift:8px;--b-alpha:0.48;"></span>
+      <span class="ad-bubble" style="--b-size:8px;--b-x:80%;--b-dur:2.4s;--b-delay:-2.03s;--b-drift:-28px;--b-alpha:0.62;"></span>
+      <span class="ad-bubble" style="--b-size:14px;--b-x:91%;--b-dur:2.74s;--b-delay:-2.32s;--b-drift:-34px;--b-alpha:0.72;"></span>
+      <span class="ad-bubble" style="--b-size:19px;--b-x:13%;--b-dur:3.08s;--b-delay:-2.61s;--b-drift:-22px;--b-alpha:0.55;"></span>
+      <span class="ad-bubble" style="--b-size:6px;--b-x:23%;--b-dur:3.42s;--b-delay:-2.9s;--b-drift:18px;--b-alpha:0.82;"></span>
+      <span class="ad-bubble" style="--b-size:24px;--b-x:34%;--b-dur:3.76s;--b-delay:-3.19s;--b-drift:31px;--b-alpha:0.66;"></span>
+      <span class="ad-bubble" style="--b-size:10px;--b-x:45%;--b-dur:4.1s;--b-delay:-3.48s;--b-drift:-12px;--b-alpha:0.48;"></span>
+      <span class="ad-bubble" style="--b-size:17px;--b-x:55%;--b-dur:4.44s;--b-delay:-3.77s;--b-drift:25px;--b-alpha:0.62;"></span>
+      <span class="ad-bubble" style="--b-size:30px;--b-x:66%;--b-dur:2.4s;--b-delay:-4.06s;--b-drift:8px;--b-alpha:0.72;"></span>
+      <span class="ad-bubble" style="--b-size:7px;--b-x:77%;--b-dur:2.74s;--b-delay:-4.35s;--b-drift:-28px;--b-alpha:0.55;"></span>
+      <span class="ad-bubble" style="--b-size:13px;--b-x:87%;--b-dur:3.08s;--b-delay:-4.64s;--b-drift:-34px;--b-alpha:0.82;"></span>
+      <span class="ad-bubble" style="--b-size:22px;--b-x:96%;--b-dur:3.42s;--b-delay:-0.13s;--b-drift:-22px;--b-alpha:0.66;"></span>
+      <span class="ad-bubble" style="--b-size:5px;--b-x:5%;--b-dur:3.76s;--b-delay:-0.42s;--b-drift:18px;--b-alpha:0.48;"></span>
+      <span class="ad-bubble" style="--b-size:18px;--b-x:19%;--b-dur:4.1s;--b-delay:-0.71s;--b-drift:31px;--b-alpha:0.62;"></span>
+      <span class="ad-bubble" style="--b-size:26px;--b-x:31%;--b-dur:4.44s;--b-delay:-1.0s;--b-drift:-12px;--b-alpha:0.72;"></span>
+      <span class="ad-bubble" style="--b-size:9px;--b-x:42%;--b-dur:2.4s;--b-delay:-1.29s;--b-drift:25px;--b-alpha:0.55;"></span>
+      <span class="ad-bubble" style="--b-size:15px;--b-x:53%;--b-dur:2.74s;--b-delay:-1.58s;--b-drift:8px;--b-alpha:0.82;"></span>
+      <span class="ad-bubble" style="--b-size:20px;--b-x:64%;--b-dur:3.08s;--b-delay:-1.87s;--b-drift:-28px;--b-alpha:0.66;"></span>
+      <span class="ad-bubble" style="--b-size:6px;--b-x:74%;--b-dur:3.42s;--b-delay:-2.16s;--b-drift:-34px;--b-alpha:0.48;"></span>
+      <span class="ad-bubble" style="--b-size:28px;--b-x:85%;--b-dur:3.76s;--b-delay:-2.45s;--b-drift:-22px;--b-alpha:0.62;"></span>
+      <span class="ad-bubble" style="--b-size:11px;--b-x:94%;--b-dur:4.1s;--b-delay:-2.74s;--b-drift:18px;--b-alpha:0.72;"></span>
+      <span class="ad-bubble" style="--b-size:16px;--b-x:10%;--b-dur:4.44s;--b-delay:-3.03s;--b-drift:31px;--b-alpha:0.55;"></span>
+      <span class="ad-bubble" style="--b-size:23px;--b-x:29%;--b-dur:2.4s;--b-delay:-3.32s;--b-drift:-12px;--b-alpha:0.82;"></span>
+      <span class="ad-bubble" style="--b-size:8px;--b-x:40%;--b-dur:2.74s;--b-delay:-3.61s;--b-drift:25px;--b-alpha:0.66;"></span>
+      <span class="ad-bubble" style="--b-size:14px;--b-x:60%;--b-dur:3.08s;--b-delay:-3.9s;--b-drift:8px;--b-alpha:0.48;"></span>
+      <span class="ad-bubble" style="--b-size:25px;--b-x:71%;--b-dur:3.42s;--b-delay:-4.19s;--b-drift:-28px;--b-alpha:0.62;"></span>
+      <span class="ad-bubble" style="--b-size:5px;--b-x:82%;--b-dur:3.76s;--b-delay:-4.48s;--b-drift:-34px;--b-alpha:0.72;"></span>
+      <span class="ad-bubble" style="--b-size:19px;--b-x:90%;--b-dur:4.1s;--b-delay:-4.77s;--b-drift:-22px;--b-alpha:0.55;"></span>
+      <span class="ad-bubble" style="--b-size:12px;--b-x:36%;--b-dur:4.44s;--b-delay:-0.26s;--b-drift:18px;--b-alpha:0.82;"></span>
+      <span class="ad-bubble" style="--b-size:29px;--b-x:57%;--b-dur:2.4s;--b-delay:-0.55s;--b-drift:31px;--b-alpha:0.66;"></span>
+    </div>
+          <div class="ad-flyer" style="--ad-x:50%; --ad-dur:1.8s; --ad-delay:0s; --ad-rot:-7deg; --ad-drift:-26px;">FILE</div>
+      <div class="ad-flyer" style="--ad-x:44%; --ad-dur:2.05s; --ad-delay:0.45s; --ad-rot:8deg; --ad-drift:-44px;">DROP</div>
+      <div class="ad-flyer" style="--ad-x:56%; --ad-dur:1.95s; --ad-delay:0.9s; --ad-rot:-5deg; --ad-drift:42px;">P2P</div>
+      <div class="ad-flyer" style="--ad-x:48%; --ad-dur:2.2s; --ad-delay:1.35s; --ad-rot:6deg; --ad-drift:18px;">DATA</div>
+    </div>
+    <div class="ad-pill">
+      <span class="ad-pill-dot"></span>
+      <span id="adPillText">Sending via AirDrop...</span>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  
-
-  
   <script id="app-js">
-    /* =====================================================================
-       EASY BRANDING CONFIG — Change your site name & link right here!
-    ===================================================================== */
     const APP_CONFIG = {
       siteName: "XIAM DROPPING",
-      tagline: "Unlimited P2P File & Text Transfer • Zero Server Storage",
-      peerPrefix: "devyasin-drop-v1-", // Keep unique so your room codes don't clash
+      tagline: "ONE TAP CLOSER TO INSTANT SHARING",
+      peerPrefix: "drop-xiam-dropping-8nxk9-",
       footerText: "XIAM",
       footerUrl: "https://t.me/jmsiam0",
-      chunkSize: 64 * 1024,            // 64 KB per WebRTC chunk (fast & reliable)
-      maxBufferBytes: 1024 * 1024      // 1 MB backpressure limit to prevent crashes on huge files
+      chunkSize: 64 * 1024,
+      maxBufferBytes: 1024 * 1024
     };
 
-    const UI_MS = window.matchMedia("(pointer: coarse)").matches ? 250 : 120;
+    const UI_MS = window.matchMedia("(pointer: coarse)").matches ? 220 : 120;
 
-    // Apply branding config
-    if (window.DROP_CFG) { APP_CONFIG.siteName = DROP_CFG.name; APP_CONFIG.peerPrefix = DROP_CFG.prefix; }
+    if (window.DROP_CFG) {
+      APP_CONFIG.siteName = DROP_CFG.name;
+      APP_CONFIG.peerPrefix = DROP_CFG.prefix;
+    }
     document.getElementById("appTitle").textContent = APP_CONFIG.siteName;
     document.getElementById("appTagline").textContent = APP_CONFIG.tagline;
     document.title = APP_CONFIG.siteName + " — Free Unlimited P2P File Share";
-    // Developer credit is rendered in the footer and links directly to XIAM on Telegram.
+    const baseTitle = document.title;
 
-    /* =====================================================================
-       STATE & ELEMENTS
-    ===================================================================== */
     let peer = null;
     let activeConn = null;
     let myCode = "";
     let unreadTextCount = 0;
+    let unseenTabCount = 0;
     let transferCounter = 0;
     let isSendingFile = false;
+    let reconnectTimer = null;
+    let reconnectAttempts = 0;
+    let reconnectTargetCode = "";
+    let manualDisconnect = false;
+    let isAutoReconnecting = false;
     const sendQueue = [];
-    const incomingFiles = {}; // { fileId: { meta, chunks, receivedBytes, startTime } }
+    const incomingFiles = {};
+    const transferStates = {}; // { [id]: { direction, paused, cancelled, resumeWaiters } }
 
     const statusPill = document.getElementById("statusPill");
     const statusText = document.getElementById("statusText");
@@ -1606,6 +1528,116 @@
     const chatBox = document.getElementById("chatBox");
     const textInput = document.getElementById("textInput");
     const unreadBadge = document.getElementById("unreadBadge");
+    const typingEl = document.getElementById("xu-typing");
+    const airdropStage = document.getElementById("airdropStage");
+    const adPillText = document.getElementById("adPillText");
+
+    /* =====================================================================
+       AUDIO ENGINE (connect, disconnect, messages, file events)
+    ===================================================================== */
+    let ac = null;
+    let muted = false;
+    try { muted = localStorage.getItem("drop-muted") === "1"; } catch (e) {}
+
+    function unlockAudio() {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state !== "running") ac.resume();
+      } catch (e) {}
+    }
+    addEventListener("pointerdown", unlockAudio, true);
+    addEventListener("keydown", unlockAudio, true);
+
+    function playTone(...notes) {
+      if (muted) return;
+      try {
+        unlockAudio();
+        if (!ac) return;
+        notes.forEach((f, i) => {
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          const t = ac.currentTime + i * 0.085;
+          o.type = "sine";
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.13, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+          o.connect(g).connect(ac.destination);
+          o.start(t);
+          o.stop(t + 0.19);
+        });
+      } catch (e) {}
+    }
+
+    // Separate, recognizable audio signatures for each event.
+    function playEventSound(eventName) {
+      const sounds = {
+        connect: [523.25, 659.25, 783.99],
+        disconnect: [587.33, 440, 329.63],
+        send: [740, 988, 1175],
+        receive: [880, 698, 1046],
+        messageSent: [620, 830],
+        messageReceived: [1046, 1318]
+      };
+      playTone(...(sounds[eventName] || []));
+    }
+
+    const muteBtn = document.createElement("button");
+    muteBtn.type = "button";
+    muteBtn.className = "icon-btn";
+    function paintMute() {
+      muteBtn.textContent = muted ? "🔇" : "🔊";
+      muteBtn.setAttribute("aria-label", muted ? "Unmute sounds" : "Mute sounds");
+      muteBtn.title = muteBtn.getAttribute("aria-label");
+    }
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      paintMute();
+      try { localStorage.setItem("drop-muted", muted ? "1" : "0"); } catch (e) {}
+    });
+    paintMute();
+    document.querySelector(".header-actions").appendChild(muteBtn);
+
+    /* Direct reload on brand click without confirmation popup */
+    const brandReload = document.getElementById("brandReload");
+    function instantReload() {
+      location.reload();
+    }
+    brandReload.addEventListener("click", instantReload);
+    brandReload.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        instantReload();
+      }
+    });
+    brandReload.addEventListener("contextmenu", e => e.preventDefault());
+
+    /* Prevent pinch zoom */
+    ["gesturestart", "gesturechange"].forEach(t =>
+      document.addEventListener(t, e => e.preventDefault(), { passive: false })
+    );
+
+    /* =====================================================================
+       AIRDROP ANIMATION CONTROLLER
+    ===================================================================== */
+    function syncAirdropStage() {
+      // Show the airdrop animation only while at least one transfer is active.
+      // Completed/cancelled transfers must not leave a persistent overlay behind.
+      const activeEntries = Object.values(transferStates).filter(s => !s.done && !s.cancelled);
+      if (activeEntries.length === 0) {
+        airdropStage.classList.remove("active", "recv", "paused");
+        return;
+      }
+
+      const anyRunning = activeEntries.some(s => !s.paused);
+      const isRecv = activeEntries.every(s => s.direction === "recv");
+      airdropStage.classList.add("active");
+      airdropStage.classList.toggle("recv", isRecv);
+      airdropStage.classList.toggle("paused", !anyRunning);
+      adPillText.textContent = !anyRunning
+        ? "Transfer Paused"
+        : (isRecv ? "Receiving files..." : "Sending files...");
+    }
 
     /* =====================================================================
        UTILITIES
@@ -1645,8 +1677,49 @@
       statusText.textContent = label;
     }
 
+    function getSession(k) {
+      try { return sessionStorage.getItem(k); } catch (e) { return null; }
+    }
+    function setSession(k, v) {
+      try {
+        if (v) sessionStorage.setItem(k, v);
+        else sessionStorage.removeItem(k);
+      } catch (e) {}
+    }
+
+    function getRememberedPeer() {
+      const value = getSession("xu-last-peer");
+      return value && /^\d{6}$/.test(value) ? value : "";
+    }
+
+    function rememberPeer(code) {
+      reconnectTargetCode = code && /^\d{6}$/.test(code) ? code : "";
+      setSession("xu-last-peer", reconnectTargetCode);
+    }
+
+    function clearReconnectTimer() {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+
+    function scheduleReconnect(delay = 1800) {
+      if (manualDisconnect || !reconnectTargetCode || reconnectTimer) return;
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (manualDisconnect || (activeConn && activeConn.open) || !peer || peer.destroyed) return;
+        isAutoReconnecting = true;
+        reconnectAttempts++;
+        setStatus("", "Reconnecting (" + reconnectAttempts + ")...");
+        connectToPeer(reconnectTargetCode, true);
+      }, delay);
+    }
+
     function generateSixDigitCode() {
-      return String(Math.floor(100000 + Math.random() * 900000));
+      const saved = getSession("xu-mine");
+      if (saved && /^\d{6}$/.test(saved)) return saved;
+      const fresh = String(Math.floor(100000 + Math.random() * 900000));
+      setSession("xu-mine", fresh);
+      return fresh;
     }
 
     function formatBytes(bytes) {
@@ -1687,9 +1760,11 @@
       });
     }
 
-    /* =====================================================================
-       THEME TOGGLE
-    ===================================================================== */
+    function updateTabTitle() {
+      document.title = (unseenTabCount ? "(" + unseenTabCount + ") " : "") + baseTitle;
+    }
+
+    /* Theme toggle */
     const savedTheme = localStorage.getItem("drop-theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
 
@@ -1701,9 +1776,7 @@
       document.querySelector('meta[name="theme-color"]').setAttribute("content", next === "dark" ? "#050505" : "#f3f1ec");
     });
 
-    /* =====================================================================
-       TABS
-    ===================================================================== */
+    /* Tabs */
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1713,14 +1786,14 @@
 
         if (btn.dataset.tab === "textTab") {
           unreadTextCount = 0;
+          unseenTabCount = 0;
           unreadBadge.style.display = "none";
+          updateTabTitle();
         }
       });
     });
 
-    /* =====================================================================
-       KEEP SCREEN AWAKE (phones stop transfers when the screen sleeps)
-    ===================================================================== */
+    /* Keep screen awake during connection */
     let wakeLock = null;
     async function acquireWakeLock() {
       try {
@@ -1734,12 +1807,50 @@
       try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
     }
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && activeConn && activeConn.open) acquireWakeLock();
+      if (document.visibilityState === "visible") {
+        if (activeConn && activeConn.open) acquireWakeLock();
+        if (document.getElementById("textTab").classList.contains("active")) {
+          unseenTabCount = 0;
+          updateTabTitle();
+        }
+      }
     });
 
-    /* =====================================================================
-       PEERJS INITIALIZATION
-    ===================================================================== */
+    /* Typing indicator */
+    let typingSentAt = 0;
+    let typingIdleTimer = null;
+    let typingExpireTimer = null;
+
+    function sendTyping(on) {
+      try {
+        if (activeConn && activeConn.open) activeConn.send({ type: "typing", on: !!on });
+      } catch (e) {}
+    }
+    function stopTyping() {
+      clearTimeout(typingIdleTimer);
+      if (typingSentAt) sendTyping(false);
+      typingSentAt = 0;
+    }
+    function showTyping(on) {
+      clearTimeout(typingExpireTimer);
+      typingEl.classList.toggle("on", !!on);
+      if (on) {
+        typingExpireTimer = setTimeout(() => showTyping(false), 4000);
+      }
+    }
+
+    textInput.addEventListener("input", () => {
+      if (!textInput.value.trim()) return stopTyping();
+      if (Date.now() - typingSentAt > 1500) {
+        sendTyping(true);
+        typingSentAt = Date.now();
+      }
+      clearTimeout(typingIdleTimer);
+      typingIdleTimer = setTimeout(stopTyping, 2000);
+    });
+    textInput.addEventListener("blur", stopTyping);
+
+    /* PeerJS initialization */
     function initPeer() {
       myCode = generateSixDigitCode();
       setStatus("", "Connecting to network...");
@@ -1760,13 +1871,24 @@
         renderQRCode();
         setStatus("ready", "Ready to Pair");
 
-        // Auto-connect if opened via QR link (?code=123456)
+        // Reconnect to the last paired device after a same-tab page reload.
+        const remembered = getRememberedPeer();
+        if (remembered && remembered !== myCode) {
+          reconnectTargetCode = remembered;
+          isAutoReconnecting = true;
+          setTimeout(() => {
+            if (!activeConn || !activeConn.open) {
+              showToast("Trying to reconnect to your last device...");
+              scheduleReconnect(100);
+            }
+          }, 900);
+        }
+
         const params = new URLSearchParams(window.location.search);
         const targetCode = params.get("code");
         if (targetCode && /^\d{6}$/.test(targetCode) && targetCode !== myCode) {
           peerCodeInput.value = targetCode;
           connectToPeer(targetCode);
-          // Clean URL query parameter
           window.history.replaceState({}, document.title, window.location.pathname);
         }
       });
@@ -1779,16 +1901,32 @@
         setupConnection(conn);
       });
 
+      // Restore PeerJS signalling after a temporary network interruption.
+      peer.on("disconnected", () => {
+        if (manualDisconnect || !peer || peer.destroyed) return;
+        setStatus("", "Restoring network...");
+        try { peer.reconnect(); } catch (e) {}
+      });
+
       peer.on("error", err => {
-        console.error("PeerJS Error:", err);
         if (err.type === "unavailable-id") {
-          peer.destroy();
-          initPeer();
+          // The old signalling session may still be expiring after a page reload.
+          // Keep the same local device code and retry registration.
+          try { peer.destroy(); } catch (e) {}
+          setTimeout(() => {
+            if (!manualDisconnect) initPeer();
+          }, 1800);
         } else if (err.type === "peer-unavailable") {
           setStatus("ready", "Ready to Pair");
           connectBtn.disabled = false;
           connectBtn.textContent = "Connect Now";
-          showToast("Device code not found. Check the 6-digit code.");
+          if (isAutoReconnecting && !manualDisconnect) {
+            connectBtn.disabled = false;
+            connectBtn.textContent = "Connect Now";
+            scheduleReconnect(2500);
+          } else {
+            showToast("Device code not found. Check the 6-digit code.");
+          }
         } else {
           setStatus("error", "Connection Issue");
           showToast("Network error: " + err.type);
@@ -1796,8 +1934,14 @@
       });
     }
 
-    function connectToPeer(code) {
+    function connectToPeer(code, automatic = false) {
       const clean = code.replace(/\D/g, "");
+      if (!automatic) {
+        manualDisconnect = false;
+        isAutoReconnecting = false;
+        reconnectAttempts = 0;
+        clearReconnectTimer();
+      }
       if (clean.length !== 6) {
         showToast("Please enter a valid 6-digit code");
         return;
@@ -1820,49 +1964,143 @@
 
     function setupConnection(conn) {
       activeConn = conn;
+      let closedOnce = false;
 
       conn.on("open", () => {
+        clearReconnectTimer();
+        reconnectAttempts = 0;
+        isAutoReconnecting = false;
         const remoteCode = conn.peer.replace(APP_CONFIG.peerPrefix, "");
+        rememberPeer(remoteCode);
         remoteCodeLabel.textContent = remoteCode;
         setStatus("connected", "Connected");
         setupSection.style.display = "none";
         workspaceSection.classList.add("active");
         connectBtn.disabled = false;
         connectBtn.textContent = "Connect Now";
+        manualDisconnect = false;
+        playEventSound("connect");
         showToast("Paired with Device " + remoteCode);
         acquireWakeLock();
+        const interrupted = Object.values(transferStates).some(s => !s.done && !s.cancelled);
+        if (interrupted) {
+          showToast("Reconnected. Re-select any interrupted file to send it again.");
+        }
       });
 
       conn.on("data", handleIncomingData);
 
       conn.on("close", () => {
-        handleDisconnect("Other device disconnected.");
+        if (closedOnce) return;
+        closedOnce = true;
+        if (activeConn === conn) activeConn = null;
+        handleDisconnect("Connection lost. Reconnecting automatically...", true);
+        if (!manualDisconnect && reconnectTargetCode) {
+          isAutoReconnecting = true;
+          scheduleReconnect(1800);
+        }
       });
 
-      conn.on("error", err => {
-        console.error("Connection error:", err);
-        handleDisconnect("Connection lost.");
+      conn.on("error", () => {
+        if (closedOnce) return;
+        closedOnce = true;
+        if (activeConn === conn) activeConn = null;
+        handleDisconnect("Connection lost. Reconnecting automatically...", true);
+        if (!manualDisconnect && reconnectTargetCode) {
+          isAutoReconnecting = true;
+          scheduleReconnect(1800);
+        }
       });
     }
 
-    function handleDisconnect(message) {
+    function handleDisconnect(message, withSound) {
+      const hadConnection = !!activeConn || workspaceSection.classList.contains("active");
       if (activeConn) {
         try { activeConn.close(); } catch (e) {}
         activeConn = null;
       }
       isSendingFile = false;
       sendQueue.length = 0;
+      Object.keys(transferStates).forEach(id => {
+        const st = transferStates[id];
+        if (!st.done && !st.cancelled) {
+          st.cancelled = true;
+          releasePauseWaiters(st);
+        }
+      });
+      syncAirdropStage();
+      showTyping(false);
+      typingSentAt = 0;
       releaseWakeLock();
       workspaceSection.classList.remove("active");
       setupSection.style.display = "block";
       setStatus("ready", "Ready to Pair");
       connectBtn.disabled = false;
       connectBtn.textContent = "Connect Now";
+      if (withSound && hadConnection) playEventSound("disconnect");
       if (message) showToast(message);
     }
 
     /* =====================================================================
-       FILE TRANSFER ENGINE (CHUNKED + BACKPRESSURE SAFE)
+       PAUSE / RESUME / CANCEL HELPERS
+    ===================================================================== */
+    function releasePauseWaiters(st) {
+      while (st.resumeWaiters.length) {
+        const fn = st.resumeWaiters.shift();
+        fn();
+      }
+    }
+
+    function waitWhilePaused(st) {
+      if (!st.paused || st.cancelled) return Promise.resolve();
+      return new Promise(resolve => {
+        st.resumeWaiters.push(resolve);
+      });
+    }
+
+    function applyTransferControl(id, action, notifyPeer) {
+      const st = transferStates[id];
+      if (!st || st.done || st.cancelled) return;
+
+      const pauseBtn = document.getElementById("pause-" + id);
+      const speedEl = document.getElementById("speed-" + id);
+      const badgeEl = document.getElementById("badge-" + id);
+      const cardEl = document.getElementById("tx-" + id);
+      const actionsEl = document.getElementById("actions-" + id);
+
+      if (action === "pause" && !st.paused) {
+        st.paused = true;
+        if (pauseBtn) pauseBtn.textContent = "Resume";
+        if (speedEl) speedEl.textContent = "Paused";
+        if (badgeEl) badgeEl.textContent = "Paused";
+      } else if (action === "resume" && st.paused) {
+        st.paused = false;
+        releasePauseWaiters(st);
+        if (pauseBtn) pauseBtn.textContent = "Pause";
+        if (speedEl) speedEl.textContent = st.direction === "send" ? "Resuming..." : "Receiving...";
+        if (badgeEl) badgeEl.textContent = st.direction === "send" ? "Sending" : "Receiving";
+      } else if (action === "cancel") {
+        st.cancelled = true;
+        st.paused = false;
+        releasePauseWaiters(st);
+        delete incomingFiles[id];
+        if (cardEl) cardEl.classList.add("xu-cancelled");
+        if (badgeEl) badgeEl.textContent = "Cancelled";
+        if (speedEl) speedEl.textContent = "Cancelled";
+        if (actionsEl) actionsEl.innerHTML = `<span style="color:#f87171; font-weight:700;">Cancelled</span>`;
+      }
+
+      syncAirdropStage();
+
+      if (notifyPeer && activeConn && activeConn.open) {
+        try {
+          activeConn.send({ type: "file-ctrl", id, action });
+        } catch (e) {}
+      }
+    }
+
+    /* =====================================================================
+       FILE TRANSFER ENGINE
     ===================================================================== */
     function createTransferCard(id, name, size, direction) {
       const emptyEl = document.getElementById("emptyTransferState");
@@ -1870,6 +2108,14 @@
 
       transferCounter++;
       transferCountLabel.textContent = transferCounter + (transferCounter === 1 ? " Transfer" : " Transfers");
+
+      transferStates[id] = {
+        direction,
+        paused: false,
+        cancelled: false,
+        done: false,
+        resumeWaiters: []
+      };
 
       const item = document.createElement("div");
       item.className = "transfer-item";
@@ -1880,7 +2126,7 @@
             <div class="file-name" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
             <div class="file-stats" id="stats-${id}">0 B / ${formatBytes(size)}</div>
           </div>
-          <span class="badge ${direction === "send" ? "badge-send" : "badge-recv"}">
+          <span class="badge ${direction === "send" ? "badge-send" : "badge-recv"}" id="badge-${id}">
             ${direction === "send" ? "Sending" : "Receiving"}
           </span>
         </div>
@@ -1889,13 +2135,31 @@
         </div>
         <div class="transfer-bottom">
           <span id="speed-${id}">Starting...</span>
-          <span id="action-${id}">0%</span>
+          <div class="tx-actions" id="actions-${id}">
+            <span id="pct-${id}">0%</span>
+            <button type="button" class="btn btn-warn btn-sm" id="pause-${id}">Pause</button>
+            <button type="button" class="btn btn-danger btn-sm" id="cancel-${id}">Cancel</button>
+          </div>
         </div>
       `;
       transferList.prepend(item);
+
+      document.getElementById("pause-" + id).addEventListener("click", () => {
+        const st = transferStates[id];
+        if (!st || st.done || st.cancelled) return;
+        applyTransferControl(id, st.paused ? "resume" : "pause", true);
+      });
+
+      document.getElementById("cancel-" + id).addEventListener("click", () => {
+        applyTransferControl(id, "cancel", true);
+      });
+
+      syncAirdropStage();
     }
 
     function updateTransferUI(id, doneBytes, totalBytes, startTime) {
+      const st = transferStates[id];
+      if (!st || st.cancelled) return;
       const pct = totalBytes > 0 ? Math.min(100, (doneBytes / totalBytes) * 100) : 100;
       const elapsedSec = Math.max(0.1, (Date.now() - startTime) / 1000);
       const speedBps = doneBytes / elapsedSec;
@@ -1903,12 +2167,12 @@
       const bar = document.getElementById("bar-" + id);
       const stats = document.getElementById("stats-" + id);
       const speed = document.getElementById("speed-" + id);
-      const action = document.getElementById("action-" + id);
+      const pctEl = document.getElementById("pct-" + id);
 
       if (bar) bar.style.width = pct.toFixed(1) + "%";
       if (stats) stats.textContent = `${formatBytes(doneBytes)} / ${formatBytes(totalBytes)}`;
-      if (speed) speed.textContent = `${formatBytes(speedBps)}/s`;
-      if (action && pct < 100) action.textContent = Math.round(pct) + "%";
+      if (speed && !st.paused) speed.textContent = `${formatBytes(speedBps)}/s`;
+      if (pctEl) pctEl.textContent = Math.round(pct) + "%";
     }
 
     function queueFiles(files) {
@@ -1952,6 +2216,8 @@
     async function sendSingleFile(file) {
       const fileId = "f" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
       createTransferCard(fileId, file.name, file.size, "send");
+      playEventSound("send");
+      const st = transferStates[fileId];
 
       activeConn.send({
         type: "file-meta",
@@ -1967,12 +2233,16 @@
       const dc = activeConn.dataChannel;
 
       while (offset < file.size) {
-        if (!activeConn || !activeConn.open) return;
+        if (!activeConn || !activeConn.open || st.cancelled) return;
+        await waitWhilePaused(st);
+        if (!activeConn || !activeConn.open || st.cancelled) return;
 
         await waitForBufferDrain(dc);
+        if (!activeConn || !activeConn.open || st.cancelled) return;
 
         const slice = file.slice(offset, offset + APP_CONFIG.chunkSize);
         const buffer = await slice.arrayBuffer();
+        if (!activeConn || !activeConn.open || st.cancelled) return;
 
         activeConn.send({
           type: "file-chunk",
@@ -1989,17 +2259,37 @@
         }
       }
 
+      if (st.cancelled) return;
       activeConn.send({ type: "file-end", id: fileId });
 
+      st.done = true;
+      syncAirdropStage();
+
+      const cardEl = document.getElementById("tx-" + fileId);
+      const badgeEl = document.getElementById("badge-" + fileId);
       const speedEl = document.getElementById("speed-" + fileId);
-      const actionEl = document.getElementById("action-" + fileId);
+      const actionsEl = document.getElementById("actions-" + fileId);
       const elapsedSec = Math.max(0.1, (Date.now() - startTime) / 1000);
+
+      if (cardEl) cardEl.classList.add("xu-done");
+      if (badgeEl) badgeEl.textContent = "Sent";
       if (speedEl) speedEl.textContent = `Sent • Avg ${formatBytes(file.size / elapsedSec)}/s`;
-      if (actionEl) actionEl.innerHTML = `<span style="color:var(--accent); font-weight:700;">Completed ✓</span>`;
+      if (actionsEl) actionsEl.innerHTML = `<span style="color:#30d158; font-weight:700;">Completed ✓</span>`;
+      playTone(660, 880, 1320);
     }
 
     function handleIncomingData(payload) {
       if (!payload || !payload.type) return;
+
+      if (payload.type === "file-ctrl") {
+        applyTransferControl(payload.id, payload.action, false);
+        return;
+      }
+
+      if (payload.type === "typing") {
+        showTyping(!!payload.on);
+        return;
+      }
 
       if (payload.type === "file-meta") {
         incomingFiles[payload.id] = {
@@ -2010,11 +2300,13 @@
           lastUIUpdate: 0
         };
         createTransferCard(payload.id, payload.name, payload.size, "recv");
+        playEventSound("receive");
       }
 
       else if (payload.type === "file-chunk") {
+        const st = transferStates[payload.id];
         const entry = incomingFiles[payload.id];
-        if (!entry) return;
+        if (!entry || !st || st.cancelled) return;
 
         const chunk = payload.data instanceof ArrayBuffer
           ? new Uint8Array(payload.data)
@@ -2031,21 +2323,29 @@
       }
 
       else if (payload.type === "file-end") {
+        const st = transferStates[payload.id];
         const entry = incomingFiles[payload.id];
-        if (!entry) return;
+        if (!entry || !st || st.cancelled) return;
+
+        st.done = true;
+        syncAirdropStage();
 
         const blob = new Blob(entry.chunks, { type: entry.meta.mime });
         const url = URL.createObjectURL(blob);
         const elapsedSec = Math.max(0.1, (Date.now() - entry.startTime) / 1000);
 
+        const cardEl = document.getElementById("tx-" + payload.id);
+        const badgeEl = document.getElementById("badge-" + payload.id);
         const barEl = document.getElementById("bar-" + payload.id);
         const speedEl = document.getElementById("speed-" + payload.id);
-        const actionEl = document.getElementById("action-" + payload.id);
+        const actionsEl = document.getElementById("actions-" + payload.id);
 
+        if (cardEl) cardEl.classList.add("xu-done");
+        if (badgeEl) badgeEl.textContent = "Received";
         if (barEl) barEl.style.width = "100%";
         if (speedEl) speedEl.textContent = `Received • Avg ${formatBytes(entry.meta.size / elapsedSec)}/s`;
-        if (actionEl) {
-          actionEl.innerHTML = `<a href="${url}" download="${escapeHtml(entry.meta.name)}" class="btn btn-primary btn-sm" style="text-decoration:none;">Download</a>`;
+        if (actionsEl) {
+          actionsEl.innerHTML = `<a href="${url}" download="${escapeHtml(entry.meta.name)}" class="btn btn-primary btn-sm" style="text-decoration:none;">Download</a>`;
         }
 
         if (autoDownloadToggle.checked) {
@@ -2057,24 +2357,29 @@
           a.remove();
         }
 
+        playTone(660, 880, 1320);
         showToast("Received: " + entry.meta.name);
         delete incomingFiles[payload.id];
       }
 
       else if (payload.type === "text-msg") {
+        showTyping(false);
         appendChatMessage(payload.text, "peer");
+        playEventSound("messageReceived");
         const isTextTabOpen = document.getElementById("textTab").classList.contains("active");
-        if (!isTextTabOpen) {
+        if (!isTextTabOpen || document.hidden) {
           unreadTextCount++;
+          unseenTabCount++;
           unreadBadge.textContent = unreadTextCount;
           unreadBadge.style.display = "inline-block";
+          updateTabTitle();
           showToast("New text message received!");
         }
       }
     }
 
     /* =====================================================================
-       INSTANT TEXT / CLIPBOARD SHARE
+       INSTANT TEXT / CLIPBOARD SHARE (time only, no "Connected Device")
     ===================================================================== */
     function appendChatMessage(text, sender) {
       const emptyEl = document.getElementById("emptyChatState");
@@ -2086,8 +2391,8 @@
       bubble.innerHTML = `
         <div class="msg-text">${linkify(text)}</div>
         <div class="msg-footer">
-          <span>${sender === "me" ? "You" : "Connected Device"} • ${time}</span>
-          <button class="btn btn-outline btn-sm copy-msg-btn">Copy</button>
+          <span>${time}</span>
+          <button type="button" class="btn btn-outline btn-sm copy-msg-btn">Copy</button>
         </div>
       `;
 
@@ -2107,14 +2412,14 @@
         return;
       }
 
+      stopTyping();
       activeConn.send({ type: "text-msg", text });
       appendChatMessage(text, "me");
+      playEventSound("messageSent");
       textInput.value = "";
     }
 
-    /* =====================================================================
-       EVENT LISTENERS
-    ===================================================================== */
+    /* Event listeners */
     document.getElementById("copyCodeBtn").addEventListener("click", () => {
       if (!myCode) return;
       copyText(myCode).then(ok => showToast(ok ? "6-digit code copied!" : "Copy failed. Touch and hold the code to copy it."));
@@ -2131,7 +2436,11 @@
     });
 
     document.getElementById("disconnectBtn").addEventListener("click", () => {
-      handleDisconnect("Disconnected.");
+      manualDisconnect = true;
+      isAutoReconnecting = false;
+      clearReconnectTimer();
+      rememberPeer("");
+      handleDisconnect("Disconnected.", true);
     });
 
     dropzone.addEventListener("click", () => fileInput.click());
@@ -2162,350 +2471,17 @@
       }
     });
 
-    // QR panel: open on desktop, collapsed on phones
     if (window.matchMedia("(min-width: 721px)").matches) {
       document.getElementById("qrDetails").open = true;
     }
 
-    // Dropzone keyboard access
     dropzone.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
-    });
-
-    // Boot up
-    initPeer();
-
-  </script><!-- XIAM UI upgrade: isolated add-on. Delete this block to revert. -->
-<style id="xu-css">
-#appTagline{font-weight:700;letter-spacing:.12em;text-wrap:balance;text-shadow:0 0 18px color-mix(in srgb,var(--primary) 55%,transparent);animation:xu-in .8s ease-out both}
-.card{transition:box-shadow .3s,border-color .3s}
-.dropzone-icon{position:relative}
-.msg-bubble{animation:xu-in .25s ease-out both}
-.transfer-item{animation:xu-in .3s ease-out both}
-.transfer-item.xu-done{animation:xu-ok .9s ease-out}
-#xu-typing{display:flex;gap:4px;align-items:center;font-size:.82rem;opacity:.75;height:22px;visibility:hidden}
-#xu-typing.on{visibility:visible}
-#xu-typing i{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:xu-dot 1s infinite}
-#xu-typing i:nth-of-type(2){animation-delay:.15s}#xu-typing i:nth-of-type(3){animation-delay:.3s}
-#xu-fx{position:fixed;inset:0;z-index:9999;pointer-events:none}
-#xu-fx b,#xu-fx s{position:absolute;left:50%;top:50%;text-decoration:none}
-#xu-fx b{width:64px;height:64px;margin:-32px;border-radius:20px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(145deg,var(--primary),var(--accent));box-shadow:0 0 36px var(--primary)}
-#xu-fx s{width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
-@keyframes xu-in{from{opacity:0;transform:translateY(8px)}}
-@keyframes xu-ring{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(1.9);opacity:0}}
-@keyframes xu-ok{40%{box-shadow:0 0 34px var(--accent);transform:scale(1.015)}}
-@keyframes xu-dot{40%{transform:translateY(-4px)}}
-.lite .dropzone-icon::before,.lite .dropzone-icon::after{display:none}
-@media (prefers-reduced-motion:reduce){#appTagline,.msg-bubble,.transfer-item,#xu-typing i,.dropzone-icon::before,.dropzone-icon::after{animation:none!important}}
-</style>
-<script id="xu-js">
-(() => {
-  "use strict";
-  const $ = id => document.getElementById(id);
-  const chat = $("chatBox"), list = $("transferList"), input = $("textInput");
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lite = document.documentElement.classList.contains("lite");
-  $("appTagline").textContent = "ONE TAP CLOSER TO INSTANT SHARING";
-
-  /* Sound: synthesised, unlocked by the first tap or key press */
-  let ac = null, muted = false;
-  try { muted = localStorage.getItem("drop-muted") === "1"; } catch (e) {}
-  const unlock = () => {
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state !== "running") ac.resume();
-    } catch (e) {}
-  };
-  addEventListener("pointerdown", unlock, true);
-  addEventListener("keydown", unlock, true);
-  const tone = (...notes) => {
-    if (muted || !ac || ac.state !== "running") return;
-    notes.forEach((f, i) => {
-      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .09;
-      o.frequency.value = f;
-      g.gain.setValueAtTime(.0001, t);
-      g.gain.exponentialRampToValueAtTime(.12, t + .01);
-      g.gain.exponentialRampToValueAtTime(.0001, t + .16);
-      o.connect(g).connect(ac.destination);
-      o.start(t); o.stop(t + .18);
-    });
-  };
-  const mute = document.createElement("button");
-  mute.type = "button"; mute.className = "icon-btn";
-  const paint = () => {
-    mute.textContent = muted ? "🔇" : "🔊";
-    mute.setAttribute("aria-label", muted ? "Unmute sounds" : "Mute sounds");
-    mute.title = mute.getAttribute("aria-label");
-  };
-  mute.onclick = () => {
-    muted = !muted; paint();
-    try { localStorage.setItem("drop-muted", muted ? "1" : "0"); } catch (e) {}
-  };
-  paint();
-  document.querySelector(".header-actions").appendChild(mute);
-
-  /* Typing indicator: one new message type, ignored by older copies of the site */
-  const typing = document.createElement("div");
-  typing.id = "xu-typing";
-  typing.setAttribute("aria-live", "polite");
-  typing.innerHTML = "<span>typing...</span><i></i><i></i><i></i>";
-  chat.after(typing);
-  let sentAt = 0, idle, expire;
-  const signal = on => {
-    try { if (activeConn && activeConn.open) activeConn.send({ type: "typing", on }); } catch (e) {}
-  };
-  const stop = () => { clearTimeout(idle); if (sentAt) signal(false); sentAt = 0; };
-  input.addEventListener("input", () => {
-    if (!input.value.trim()) return stop();
-    if (Date.now() - sentAt > 1500) { signal(true); sentAt = Date.now(); }
-    clearTimeout(idle); idle = setTimeout(stop, 2000);
-  });
-  input.addEventListener("blur", stop);
-  const show = on => {
-    clearTimeout(expire);
-    typing.classList.toggle("on", on);
-    if (on) expire = setTimeout(() => show(false), 4000);
-  };
-
-  /* A second listener beside the original one */
-  let bound = null;
-  const ws = $("workspaceSection");
-  const bind = () => {
-    if (!ws.classList.contains("active")) {
-      show(false); sentAt = 0;
-      list.querySelectorAll(".xu-live").forEach(el => el.classList.remove("xu-live"));
-    } else if (activeConn && activeConn !== bound) {
-      bound = activeConn;
-      bound.on("data", p => {
-        if (!p) return;
-        if (p.type === "typing") show(!!p.on);
-        else if (p.type === "text-msg") show(false);
-      });
-    }
-  };
-  new MutationObserver(bind).observe(ws, { attributes: true, attributeFilter: ["class"] });
-
-  /* Message sounds follow the bubbles the app draws, so each plays once */
-  new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => {
-    if (!n.classList || !n.classList.contains("msg-bubble")) return;
-    if (n.classList.contains("me")) { stop(); tone(520, 780); }
-    else tone(880, 1175);
-  }))).observe(chat, { childList: true });
-
-  /* File flight and success effects */
-  let sheet = null, hide;
-  const fly = (incoming, icon) => {
-    if (document.hidden) return;
-    const done = icon === "\u2713";
-    if (!sheet) {
-      sheet = document.createElement("div");
-      sheet.id = "xu-sheet";
-      sheet.setAttribute("aria-hidden", "true");
-      sheet.innerHTML = '<span class="xu-av"><em></em></span><div><strong></strong><small></small></div>';
-      document.body.appendChild(sheet);
-    }
-    sheet.className = done ? "done" : "";
-    sheet.querySelector("em").textContent = done ? "\u2713" : incoming ? "\u2193" : "\u2191";
-    sheet.querySelector("strong").textContent = done ? (incoming ? "Received" : "Sent") : (incoming ? "Receiving..." : "Sending...");
-    sheet.querySelector("small").textContent = "XIAM DROPPING";
-    requestAnimationFrame(() => sheet && sheet.classList.add("on"));
-    clearTimeout(hide);
-    hide = setTimeout(() => sheet.classList.remove("on"), 2200);
-  };
-  new MutationObserver(records => records.forEach(r => {
-    r.addedNodes.forEach(n => {
-      if (!n.classList) return;
-      if (n.classList.contains("transfer-item")) {
-        const incoming = !!n.querySelector(".badge-recv");
-        n.classList.add("xu-live");
-        fly(incoming, "⚡");
-        if (incoming) tone(660, 990);
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
       }
     });
-    const host = r.target.closest && r.target.closest('[id^="action-"]');
-    const item = host && host.closest(".transfer-item.xu-live");
-    if (item && host.querySelector("a, span")) {
-      item.classList.replace("xu-live", "xu-done");
-      fly(!!host.querySelector("a"), "✓");
-      tone(660, 880, 1320);
-    }
-  })).observe(list, { childList: true, subtree: true });
-})();
-</script>
-<!-- XIAM small updates -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&display=swap">
-<style>
-.brand{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.brand img{pointer-events:none}
-#appTitle{font-family:Orbitron,system-ui,sans-serif;font-weight:800;letter-spacing:.04em;background:linear-gradient(100deg,var(--xu-ink) 40%,var(--primary) 48%,var(--accent) 52%,var(--xu-ink) 60%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:xu-sweep 5s ease-in-out infinite}
-:root{--xu-ink:#fff}:root[data-theme="light"]{--xu-ink:#111}
-@media (max-width:420px){#appTitle{font-size:.95rem}}
-#connectBtn{position:relative;overflow:hidden}
-#connectBtn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;pointer-events:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--primary) 22%,transparent),transparent);transform:translateX(-110%);animation:xu-pass 6s ease-in-out infinite}
-.card.tab-panel:not(.active){display:none}
-#unreadBadge{background:#ff1f3d!important;color:#fff!important;font-weight:800;min-width:20px;text-align:center;box-shadow:0 0 12px #ff1f3d;animation:xu-beat 1.4s infinite}
-html,body{touch-action:pan-x pan-y}
-input,textarea{font-size:max(16px,1em)}
-@keyframes xu-sweep{0%,55%{background-position:100% 0}90%,100%{background-position:0 0}}
-@keyframes xu-pass{0%,70%{transform:translateX(-110%)}95%,100%{transform:translateX(400%)}}
-@keyframes xu-beat{50%{transform:scale(1.18)}}
-@media (prefers-reduced-motion:reduce){#appTitle,#unreadBadge,#connectBtn::after{animation:none!important}}
-.lite .card::after{display:none}
-</style>
-<script>
-(() => {
-  const $ = id => document.getElementById(id);
 
-  /* Tap the brand to reload (asks first while connected) */
-  const brand = document.querySelector(".brand");
-  brand.setAttribute("role", "button");
-  brand.tabIndex = 0;
-  const reload = () => {
-    if ($("workspaceSection").classList.contains("active") &&
-        !confirm("রিলোড করলে চ্যাট ও চলমান ফাইল মুছে যাবে। রিলোড করবেন?")) return;
-    location.reload();
-  };
-  brand.addEventListener("click", reload);
-  brand.addEventListener("keydown", e => { if (e.key === "Enter") reload(); });
-  brand.addEventListener("contextmenu", e => e.preventDefault());
-
-  /* No pinch or double-tap zoom */
-  document.querySelector('meta[name="viewport"]').content =
-    "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
-  ["gesturestart", "gesturechange"].forEach(t =>
-    document.addEventListener(t, e => e.preventDefault(), { passive: false }));
-
-  /* Unread count in the browser tab title */
-  const base = document.title, tab = $("textTab");
-  let unseen = 0;
-  const paint = () => { document.title = (unseen ? "(" + unseen + ") " : "") + base; };
-  const seen = () => {
-    if (!document.hidden && tab.classList.contains("active")) { unseen = 0; paint(); }
-  };
-  new MutationObserver(rs => rs.forEach(r => r.addedNodes.forEach(n => {
-    if (n.classList && n.classList.contains("peer") &&
-        (document.hidden || !tab.classList.contains("active"))) { unseen++; paint(); }
-  }))).observe($("chatBox"), { childList: true });
-  document.addEventListener("visibilitychange", seen);
-  new MutationObserver(seen).observe(tab, { attributes: true, attributeFilter: ["class"] });
-})();
-</script>
-<!-- XIAM glow, iOS-style sheet, auto reconnect -->
-<style>
-.bg-glow,.orbs{display:none!important}
-.btn:active,.icon-btn:active,.tab-btn:active{transform:scale(.95);transition:transform .12s}
-#xu-sheet{position:fixed;z-index:9999;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));max-width:380px;margin:auto;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:26px;pointer-events:none;color:#fff;background:rgba(30,30,34,.78);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 14px 40px rgba(0,0,0,.45);transform:translateY(-160%) scale(.9);opacity:0;transition:transform .55s cubic-bezier(.32,1.25,.5,1),opacity .3s}
-#xu-sheet.on{transform:none;opacity:1}
-#xu-sheet small{display:block;opacity:.6}
-.xu-av{position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#0a84ff;font:700 24px system-ui;transition:background .3s}
-.xu-av em{font-style:normal}
-.xu-av::before,.xu-av::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #0a84ff;animation:xu-ring 1.6s ease-out infinite}
-.xu-av::after{animation-delay:.8s}
-.done .xu-av{background:#30d158;animation:xu-pop .45s cubic-bezier(.32,1.6,.5,1)}
-.done .xu-av::before,.done .xu-av::after{display:none}
-#xu-re{position:fixed;z-index:9998;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:380px;margin:auto;display:none;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:#1c1c1e;color:#fff}
-@keyframes xu-pop{from{transform:scale(.4)}}
-@media (prefers-reduced-motion:reduce){*::after,*::before{animation:none!important}#xu-sheet{transition:opacity .2s}}
-</style>
-<script>
-(() => {
-  const ws = document.getElementById("workspaceSection");
-  const get = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
-  const set = (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) {} };
-
-  const bar = document.createElement("div");
-  bar.id = "xu-re";
-  bar.innerHTML = '<span>আবার কানেক্ট হচ্ছে...</span><button class="btn btn-danger btn-sm">Disconnect</button>';
-  document.body.appendChild(bar);
-  let timer, bound;
-  const halt = () => { clearTimeout(timer); timer = null; bar.style.display = "none"; };
-
-  const retry = wait => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      const code = get("xu-remote");
-      if (!code || ws.classList.contains("active")) return halt();
-      if (peer && peer.disconnected && !peer.destroyed) peer.reconnect();
-      else if (peer && peer.open) connectToPeer(code);
-      retry(7000 + Math.random() * 3000);
-    }, wait);
-  };
-  const recover = wait => { if (get("xu-remote")) { bar.style.display = "flex"; retry(wait); } };
-
-  const forget = () => { set("xu-remote"); halt(); };
-  bar.querySelector("button").onclick = () => { forget(); if (activeConn) handleDisconnect("Disconnected."); };
-  document.addEventListener("click", e => {
-    if (!e.target.closest("#disconnectBtn")) return;
-    try { activeConn.send({ type: "bye" }); } catch (err) {}
-    forget();
-  }, true);
-
-  new MutationObserver(() => {
-    if (!ws.classList.contains("active")) return recover(8000);
-    halt();
-    set("xu-remote", document.getElementById("remoteCodeLabel").textContent);
-    if (activeConn && activeConn !== bound) {
-      bound = activeConn;
-      bound.on("data", p => { if (p && p.type === "bye") forget(); });
-    }
-  }).observe(ws, { attributes: true, attributeFilter: ["class"] });
-
-  /* Hide the repeated "code not found" message while retrying */
-  const toast = window.showToast;
-  window.showToast = m => { if (!(timer && /Device code not found/.test(m))) toast(m); };
-
-  addEventListener("pagehide", () => { try { activeConn && activeConn.close(); } catch (e) {} });
-
-  /* Keep the same device code after a reload */
-  const mine = get("xu-mine"), make = window.generateSixDigitCode;
-  let used = false;
-  window.generateSixDigitCode = () => {
-    const code = mine && !used ? mine : make();
-    used = true; set("xu-mine", code); return code;
-  };
-  if (mine) { peer.destroy(); initPeer(); } else set("xu-mine", myCode);
-  recover(1500);
-})();
-</script>
-<style>
-.brand-avatar{animation:xu-soft 4s ease-in-out infinite}
-@keyframes xu-soft{50%{box-shadow:0 0 14px color-mix(in srgb,var(--primary) 55%,transparent)}}
-#connectBtn::after{background:linear-gradient(90deg,transparent,rgba(255,215,110,.45),transparent)!important;animation:xu-pass 5s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.brand-avatar,#connectBtn::after{animation:none!important}}
-</style>
-<style>
-.features-strip{gap:6px!important}
-.feat-mini{padding:7px 4px!important;font-size:.64rem!important;line-height:1.35!important;border-radius:10px!important;min-width:0;text-align:center}
-.feat-mini strong{display:block;font-size:.72rem!important;margin:0!important}
-</style>
-<style>#connectBtn{text-transform:uppercase;letter-spacing:.08em;font-weight:800}</style>
-<style>#connectBtn::after{display:none!important}</style>
-<style>
-#connectBtn{animation:xu-breathe 3s ease-in-out infinite;transition:transform .15s}
-#connectBtn:active{transform:scale(.96)}
-@keyframes xu-breathe{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 6px 22px color-mix(in srgb,var(--primary) 55%,transparent)}}
-@media (prefers-reduced-motion:reduce){#connectBtn{animation:none}}
-</style>
-<style>
-#connectBtn{animation:xu-glow 2.4s ease-in-out infinite}
-@keyframes xu-glow{0%,100%{box-shadow:0 0 8px rgba(10,132,255,.45)}50%{box-shadow:0 0 14px rgba(10,132,255,.95),0 0 34px rgba(10,132,255,.6)}}
-@media (prefers-reduced-motion:reduce){#connectBtn{animation:none;box-shadow:0 0 14px rgba(10,132,255,.7)}}
-</style>
-<style>
-#connectBtn{animation:none;box-shadow:0 0 12px rgba(245,200,75,.4)}
-#connectBtn::after{display:block!important;left:0!important;width:35%!important;background:linear-gradient(90deg,transparent,rgba(255,208,80,.85),transparent)!important;animation:xu-gold-run 2.5s ease-in-out infinite alternate!important}
-@keyframes xu-gold-run{from{transform:translateX(290%)}to{transform:translateX(-10%)}}
-#appTitle{font-weight:900!important;font-size:1.35rem!important;-webkit-text-stroke:.4px var(--xu-ink)}
-@media (max-width:420px){#appTitle{font-size:1.1rem!important}}
-@media (prefers-reduced-motion:reduce){#connectBtn::after{animation:none!important;display:none!important}}
-</style>
-<style>#appTitle{font-size:1.1rem!important}@media (max-width:420px){#appTitle{font-size:.95rem!important}}</style>
-<style>
-@property --xu-a{syntax:"<angle>";inherits:false;initial-value:0deg}
-#connectBtn{animation:none!important;box-shadow:none!important}
-#connectBtn::after{display:none!important}
-#connectBtn::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--xu-a),rgba(232,190,90,.35) 0 65%,#ffe7a3 82%,rgba(232,190,90,.35));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:xu-orbit 4s linear infinite}
-@keyframes xu-orbit{to{--xu-a:360deg}}
-@media (prefers-reduced-motion:reduce){#connectBtn::before{animation:none}}
-</style>
+    initPeer();
+  </script>
 </body></html>
