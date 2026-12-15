@@ -817,6 +817,28 @@
       color: var(--text-muted);
     }
 
+    .msg-footer .copy-msg-btn {
+      width: 25px;
+      height: 25px;
+      min-height: 25px;
+      min-width: 25px;
+      padding: 4px;
+      flex: 0 0 25px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      line-height: 1;
+      opacity: .82;
+    }
+    .msg-footer .copy-msg-btn svg {
+      display: block;
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+    }
+    .msg-footer .copy-msg-btn:active { transform: scale(.92); }
+
     #xu-typing {
       display: flex;
       gap: 4px;
@@ -2281,6 +2303,16 @@
     function handleIncomingData(payload) {
       if (!payload || !payload.type) return;
 
+      // A manual disconnect is mutual: tell this side to stop its auto-reconnect loop too.
+      if (payload.type === "manual-disconnect") {
+        manualDisconnect = true;
+        isAutoReconnecting = false;
+        clearReconnectTimer();
+        rememberPeer("");
+        handleDisconnect("The other device disconnected.", true);
+        return;
+      }
+
       if (payload.type === "file-ctrl") {
         applyTransferControl(payload.id, payload.action, false);
         return;
@@ -2392,7 +2424,12 @@
         <div class="msg-text">${linkify(text)}</div>
         <div class="msg-footer">
           <span>${time}</span>
-          <button type="button" class="btn btn-outline btn-sm copy-msg-btn">Copy</button>
+          <button type="button" class="btn btn-outline copy-msg-btn" title="Copy message" aria-label="Copy message">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="8" width="12" height="12" rx="2"></rect>
+              <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+            </svg>
+          </button>
         </div>
       `;
 
@@ -2436,10 +2473,19 @@
     });
 
     document.getElementById("disconnectBtn").addEventListener("click", () => {
+      if (manualDisconnect) return;
       manualDisconnect = true;
       isAutoReconnecting = false;
       clearReconnectTimer();
       rememberPeer("");
+
+      // Notify the peer first so it will not automatically reconnect to this device.
+      try {
+        if (activeConn && activeConn.open) {
+          activeConn.send({ type: "manual-disconnect" });
+        }
+      } catch (e) {}
+
       handleDisconnect("Disconnected.", true);
     });
 
